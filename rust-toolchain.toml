@@ -1,0 +1,8 @@
+# The one toolchain every build and CI job uses, and the minimum supported
+# Rust version, `rust-version = "1.98"` in Cargo.toml. The dependencies in
+# Cargo.lock need rustc 1.97 or later (the `mods` feature's oxc crates);
+# 1.98 is the minimum stated because it is the only release the gates run
+# on, and no older toolchain is tested.
+[toolchain]
+channel = "1.98.0"
+components = ["rustfmt", "clippy"]

@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "overlay",
+  "description": "The mascot overlay's own permission: it listens for omnix://mascot and nothing else. The default capability names the main window alone, so before this the overlay's listen was refused by the ACL.",
+  "windows": [
+    "mascot-overlay"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

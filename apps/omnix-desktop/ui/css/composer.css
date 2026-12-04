@@ -1,0 +1,776 @@
+/* Composer (Claude, spec section 5): diff bar, attachment strip, field,
+   bottom control row. */
+
+#composer {
+  border-top: 1px solid var(--line);
+  padding: var(--space-3) var(--gutter);
+  max-width: var(--composer-max);
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* The branch bar is standalone and rounded, a gap above the field, not
+   fused to it; sans, not mono (mono is kept for code and command output,
+   and this bar is plain interface text: the project name, the branch, and
+   the diff counts). */
+#diff-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-overlay);
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: 13px;
+}
+
+/* Left is the project name and branch;
+   right is the diff totals, the Create PR split button and the hide x. */
+.diff-bar-left {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.diff-bar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+
+.diff-bar-project {
+  color: var(--ink);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diff-bar-branch {
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diff-bar-totals {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: none;
+  background: none;
+  padding: 1px var(--space-1);
+  font-size: 12px;
+  cursor: pointer;
+  border-radius: var(--radius);
+}
+
+.diff-bar-totals:hover {
+  background: var(--surface-2);
+}
+
+.diff-bar-totals .count-added,
+.diff-bar-totals .count-removed {
+  border-radius: 999px;
+  background: var(--field);
+  padding: 1px var(--space-2);
+}
+
+.diff-bar-totals .count-added {
+  color: var(--ok);
+}
+
+.diff-bar-totals .count-removed {
+  color: var(--danger);
+}
+
+/* The split button: a filled left half that fills the composer with the
+   PR prompt, a caret half that opens the two row dropdown. Both halves
+   share the accent so they read as one control, split only by a hairline. */
+.create-pr-split {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--radius);
+  overflow: visible;
+}
+
+.create-pr-main,
+.create-pr-caret {
+  border: none;
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.create-pr-main {
+  padding: 3px var(--space-2);
+  border-radius: var(--create-pr-radius) 0 0 var(--create-pr-radius);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.create-pr-caret {
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  border-left: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 0 var(--create-pr-radius) var(--create-pr-radius) 0;
+}
+
+.create-pr-main:hover,
+.create-pr-caret:hover {
+  filter: brightness(1.08);
+}
+
+.create-pr-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 180px;
+  z-index: 1;
+}
+
+.diff-bar-close {
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 var(--space-1);
+}
+
+.diff-bar-close:hover {
+  color: var(--ink);
+}
+
+/* The field is its own bordered, rounded box holding
+   only the attachment strip and the input row (the textarea plus the send
+   glyph "inside at the right"); the control row (+, mic, mode, and
+   the model, effort and ring) is `#composer-controls` below, a sibling of
+   this element rather than a child, so it draws BELOW and OUTSIDE the
+   field as the Claude desktop app draws it, rather than fused inside it. */
+#input-bar {
+  position: relative;
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius-overlay);
+  background: var(--field);
+  overflow: hidden;
+}
+
+/* The slash menu (below) is a direct child of #input-bar but must draw
+   outside its rounded, clipped box, so it is positioned `fixed` from
+   JavaScript (composer.js's `positionSlashMenu`) rather than relying on
+   this container's own overflow. */
+
+.input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.input-row .send-disc,
+.input-row .stop-disc {
+  margin-bottom: 6px;
+}
+
+/* 64px tiles above the field (Claude's own composer
+   strip does the same), wrapping rather than scrolling so nothing overflows at
+   800. A size label sits on the tile's foot, a remove control on its
+   corner; a refusal is a text row in danger ink on the field itself. */
+.attachment-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+.attach-tile {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.attach-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.attach-tile.is-file {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 16px;
+  color: var(--ink-2);
+}
+
+.attach-name {
+  max-width: 100%;
+  font-size: 11px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The size label: `--media-scrim-ink` on `--media-scrim`, readable over
+   any image, in sans at the user card's file size (`.user-file-size`), so
+   one file size reads one way in the draft and in the sent card. */
+.attach-size {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+  color: var(--media-scrim-ink);
+  background: var(--media-scrim);
+}
+
+/* A file tile has no image under its size, so the size reads on the
+   tile's own ground in `--ink`, as the sent card's chip draws it,
+   with no scrim band. */
+.attach-tile.is-file .attach-size {
+  color: var(--ink);
+  background: none;
+}
+
+.attach-remove {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 999px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--media-scrim-ink);
+  background: var(--media-scrim);
+  cursor: pointer;
+}
+
+/* With no image under it, a file tile's remove button takes the sent
+   chip's own pair, `--ink` on `--surface-2`, not the heavy scrim. */
+.attach-tile.is-file .attach-remove {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.attach-remove:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.attach-refusal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1 1 100%;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--danger);
+  overflow-wrap: anywhere;
+}
+
+.attach-refusal .attach-remove {
+  position: static;
+  flex: 0 0 auto;
+  color: var(--ink-2);
+  background: none;
+}
+
+/* A drag over the field: the field's own outline turns accent. */
+#input-bar.drop-target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* The field grows with its text up to max-height, then scrolls, so a
+   draft of several paragraphs (a Stop's hand back) shows whole. */
+#input-bar textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  field-sizing: content;
+  min-height: 40px;
+  max-height: 160px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  padding: var(--space-3);
+}
+
+/* The field's focus is the bar's own border, at the bar's own radius, as
+   the Claude desktop app's composer shows no inner ring: the global ring on the textarea
+   was clipped square inside this rounded, overflow-hidden box. A drag's
+   accent outline still wins. */
+#input-bar textarea:focus-visible {
+  box-shadow: none;
+}
+
+#input-bar:not(.drop-target):has(textarea:focus-visible) {
+  border-color: var(--ink-2);
+}
+
+/* The control row sits below the field, not inside it. */
+#composer-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1) 0;
+}
+
+#composer-controls .spacer {
+  flex: 1;
+}
+
+#composer-controls > button:not(.send-disc) {
+  border-radius: var(--radius);
+  border: none;
+  background: none;
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+#composer-controls > button:not(.send-disc):disabled {
+  cursor: not-allowed;
+  color: var(--ink-3);
+}
+
+#composer-controls > button:not(.send-disc):not(:disabled):hover {
+  background: var(--surface-2);
+}
+
+/* Sans, not mono: mono is kept for code and command output, never for
+   the mode, model or effort labels. */
+.chip {
+  color: var(--ink-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  /* One line always; a long model name truncates rather than wrapping
+     the control row to two lines at 800. */
+  white-space: nowrap;
+  min-width: 0;
+}
+
+#mic {
+  position: relative;
+}
+
+#mic .mic-chevron {
+  width: 10px;
+  height: 10px;
+}
+
+/* The effort chip is a small quiet pill of its own,
+   next to the model chip rather than folded into its text. */
+.effort-chip {
+  border: 1px solid var(--line-strong-2);
+  border-radius: 999px;
+  padding: 1px var(--space-2) !important;
+}
+
+/* The context usage ring: the chip shrinks to just the ring,
+   no label, so it never competes with the model or effort chip for space;
+   its tooltip (`title`, composer.js) carries the percentage. */
+.usage-chip {
+  color: var(--ink-2);
+  padding: var(--space-1) !important;
+}
+
+.usage-chip .context-ring {
+  display: block;
+  width: var(--context-ring-size);
+  height: var(--context-ring-size);
+}
+
+.usage-chip:disabled {
+  cursor: not-allowed;
+}
+
+.usage-chip[hidden] {
+  display: none;
+}
+
+/* The chip's own text span carries the ellipsis; a flex box cannot. */
+.chip .label-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.send-disc {
+  border: none;
+  border-radius: 999px;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--send-fill);
+  color: var(--send-ink);
+}
+
+/* The Stop control takes the send disc's own place, and both are Claude
+   desktop's: the same grey disc, an
+   arrow while idle and a square while a turn runs, no accent and no danger
+   red (Claude desktop's send disc and its stop square). The
+   square is the glyph, so the disc never changes shape under the pointer. */
+.stop-disc {
+  background: var(--send-fill);
+  color: var(--send-ink);
+}
+
+/* There is no full-width mono status line: its cost and state have no home in
+   the Claude desktop app's layout, so the state and cost live in the
+   ring's own tooltip (`setContextUsage` below) and the model chip popover
+   carries the route and the skipped candidates (`buildModelPicker`). */
+.provider-mark {
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+/* Shrink order in the control row (round fifteen): icons and the short
+   permission chip never shrink; the long model name takes the whole
+   squeeze and ellipsizes; below that the row is already too narrow. */
+#composer-controls > button,
+#composer-controls > .chip {
+  flex: 0 0 auto;
+}
+
+#composer-controls .chip svg,
+#composer-controls button svg {
+  flex: 0 0 auto;
+}
+
+#composer-controls .model-chip {
+  flex: 0 1 auto;
+  min-width: 72px;
+}
+
+/* "chips shorten to icon-only before
+   anything truncates to a stub". `composer.js`'s ResizeObserver sets
+   `data-compact` on the row once its content no longer fits at full width;
+   the model and effort labels disappear first (the provider mark and the
+   chevron stay, so the chip is still a legible, clickable target), which
+   happens well before the CSS ellipsis on `.label-text` above would ever
+   cut a name down to a stub like "cla". */
+#composer-controls[data-compact="1"] .model-chip .label-text,
+#composer-controls[data-compact="1"] .effort-chip {
+  display: none;
+}
+
+#composer-controls[data-compact="1"] .model-chip {
+  min-width: 0;
+  padding-left: var(--space-1) !important;
+  padding-right: var(--space-1) !important;
+}
+
+/* The slash command menu, anchored above
+   the field (`composer.js`'s `positionSlashMenu`), reusing `.popover` and
+   `.menu-row` from popovers.css so it matches the model, effort and mode
+   popovers exactly rather than carrying its own frame. */
+/* Six whole 40px rows (popovers.css's .menu-row min-height; change both
+   together) and the padding fit; a seventh shows half a row, so the list
+   reads as one that scrolls. */
+.slash-menu {
+  max-height: calc(6.5 * 40px + var(--space-1));
+  overflow-y: auto;
+  padding: var(--space-1);
+}
+
+.slash-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: 32px;
+}
+
+.slash-name {
+  font-family: var(--font-mono);
+  color: var(--ink);
+  flex: 0 0 auto;
+}
+
+/* A `/history` row is a past prompt, prose not a command:
+   sans, on one line, cut with an ellipsis, its note kept whole. */
+.history-row .slash-name {
+  font-family: var(--font-sans);
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-row .slash-desc {
+  flex: 0 0 auto;
+}
+
+.slash-desc {
+  color: var(--ink-2);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slash-row.selected {
+  background: var(--surface-2);
+}
+
+/* Messages queued while a turn runs, one chip each above the
+   field, oldest first. Chip text is --ink on --surface-2 (11.5:1 dark,
+   15.9:1 light); the remove glyph is --ink-2, a graphic at 4.2:1 or more.
+   Dark --surface-2 sits about 1.06:1 on the field's own fill, so the chip
+   takes the composer's control edge, --line-strong-2, for its shape. */
+.queued-list {
+  list-style: none;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) 0;
+}
+
+.queued-list[hidden] {
+  display: none;
+}
+
+/* Says what the chips are once the placeholder is typed over: --ink-2 on
+   the composer's --field (4.89:1 dark, 5.10:1 light). The list's own
+   aria-label already names them for a screen reader. */
+.queued-list::before {
+  content: "Queued";
+  align-self: center;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.queued-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-width: 0;
+  /* 4px right, so the remove button's focus ring keeps a gap from the
+     chip's own edge rather than doubling it. */
+  padding: 2px 4px 2px var(--space-3);
+  border: 1px solid var(--line-strong-2);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.queued-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Metadata beside the message: --ink-2 on --surface-2 (4.69:1 dark,
+   4.62:1 light). */
+.queued-files {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+}
+
+.queued-remove {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+/* The fill disc the other icon buttons show on hover; --ink on
+   --surface-3 measures 9.59:1 dark, 13.77:1 light. */
+.queued-remove:hover {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+/* Inside the button, so the ring stays within the chip's own edge (the
+   shared --focus-ring reaches 4px out, past the chip's 2px padding). */
+.queued-remove:focus-visible {
+  box-shadow: var(--focus-ring-inset);
+  outline: none;
+}
+
+/* A steer posted but not logged yet: the user card, marked "Steering" in
+   --ink-2 on the card's --surface (5.5:1 dark, 4.6:1 light), with a dashed
+   control edge until the logged item replaces it, as Codex and Claude
+   outline a message still on its way. */
+.line.user-turn.is-steering {
+  outline: 1px dashed var(--line-strong);
+  outline-offset: -1px;
+}
+
+.line.user-turn.is-steering .steering-mark {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-2);
+  margin-bottom: 2px;
+}
+
+/* The quiet line above the composer while a provider's limit is
+   near or hit. ink-2 on the ground measures 6.5 dark and 5.0 light; a hit
+   limit reads in ink. The dot is decoration only: wait while near, danger
+   once hit. It hangs left of the text, so the text starts where the
+   field's placeholder does (the field's 1px border and its padding). */
+.limit-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-3) 0 calc(var(--space-3) + 1px);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.limit-banner::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--space-3) + 1px - 6px - var(--space-2));
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--wait);
+}
+
+.limit-banner.limit-hit {
+  color: var(--ink);
+}
+
+.limit-banner.limit-hit::before {
+  background: var(--danger);
+}
+
+.limit-banner[hidden] {
+  display: none;
+}
+
+/* The plugin a draft came from, above the field,
+   until the user edits it, sends it or switches session. */
+/* The shell mode hint shares the plugin tag's quiet register. */
+.composer-plugin-tag,
+.composer-shell-hint {
+  padding: var(--space-2) var(--space-3) 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.composer-plugin-tag[hidden],
+.composer-shell-hint[hidden] {
+  display: none;
+}
+
+/* A turn waiting out a usage limit, above the composer,
+   in the limit banner's quiet register with its three controls. */
+.wait-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0 var(--space-3) 0 calc(var(--space-3) + 1px);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.wait-banner::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--space-3) + 1px - 6px - var(--space-2));
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--wait);
+}
+
+.wait-banner[hidden],
+.wait-actions[hidden] {
+  display: none;
+}
+
+.wait-actions {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.wait-button {
+  height: 24px;
+  padding: 0 var(--space-2);
+  background: none;
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: 12px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.wait-button:hover {
+  background: var(--surface-2);
+}
+
+.wait-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* The last turn's cache share, beside the context ring. */
+.cache-hit {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.cache-hit[hidden] {
+  display: none;
+}

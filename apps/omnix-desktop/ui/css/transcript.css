@@ -1,0 +1,2100 @@
+/* Transcript (Codex, spec section 4): prose 13-14px, bullets, bold lead
+   words, inline code chips; the user turn is Codex's filled accent card,
+   right aligned, mono text; copy/share icons under an assistant message on
+   hover. */
+
+#transcript {
+  overflow-y: auto;
+  padding: var(--section-y) var(--gutter);
+  max-width: var(--container-max);
+  margin: 0 auto;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.line {
+  margin-bottom: var(--space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.line.paragraph {
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.line.paragraph b,
+.line.paragraph strong {
+  font-weight: 600;
+}
+
+.line.paragraph code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--surface-2);
+  border-radius: 4px;
+  padding: 1px 5px;
+  /* A NEW token rather than reusing --ink, so
+     inline code can be told apart from plain prose at a glance; still
+     4.5:1+ on --surface-2 in both themes (tokens.css, "Transcript tokens"). */
+  color: var(--code-ink);
+}
+
+/* "12px paragraph gap" (--space-3). */
+.line.paragraph .md-p {
+  margin: 0 0 var(--space-3);
+}
+
+.line.paragraph .md-p:last-child {
+  margin-bottom: 0;
+}
+
+/* "24px hanging indent, 4px item gap, 12px paragraph gap", the
+   list itself carries the paragraph gap below it, each <li> the item gap. */
+.line.paragraph ul,
+.line.paragraph ol {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-6);
+}
+
+.line.paragraph ul {
+  list-style: disc;
+}
+
+.line.paragraph ol {
+  list-style: decimal;
+}
+
+.line.paragraph li {
+  margin-bottom: var(--space-1);
+}
+
+.line.paragraph li:last-child {
+  margin-bottom: 0;
+}
+
+/* H1 17px/600, H2 and H3+ both 15px/600 (not a
+   bigger H1..H6 ramp than the 15px body carries elsewhere). */
+.line.paragraph .md-h {
+  font-weight: 600;
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.line.paragraph .md-h1 {
+  font-size: 17px;
+}
+
+.line.paragraph .md-h2,
+.line.paragraph .md-h3 {
+  font-size: 15px;
+}
+
+.line.paragraph .md-blockquote {
+  margin: 0 0 var(--space-3);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--line-strong);
+  color: var(--ink-2);
+}
+
+.line.paragraph .md-blockquote p {
+  margin: 0 0 var(--space-1);
+}
+
+.line.paragraph hr {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: var(--space-3) 0;
+}
+
+.line.paragraph .md-table {
+  border-collapse: collapse;
+  margin: 0 0 var(--space-3);
+  font-size: 13px;
+}
+
+.line.paragraph .md-table th,
+.line.paragraph .md-table td {
+  border: 1px solid var(--line-strong);
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+}
+
+.line.paragraph .md-table th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.line.paragraph a {
+  color: var(--info);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.line.paragraph a:hover {
+  text-decoration: underline;
+}
+
+/* A fenced code block: mono on a surface background, its
+   own copy action shown on hover the same way an assistant paragraph's
+   actions are. */
+.line.paragraph .code-block,
+.mods-markdown .code-block {
+  position: relative;
+  margin: 0 0 var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* A header strip naming the fence language, an ALWAYS visible copy
+   button (not hover-only), then a
+   horizontal-scroll mono body. */
+.line.paragraph .code-block-header,
+.mods-markdown .code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.line.paragraph .code-block-lang,
+.mods-markdown .code-block-lang {
+  text-transform: lowercase;
+}
+
+.line.paragraph .code-block-body,
+.mods-markdown .code-block-body {
+  overflow-x: auto;
+}
+
+.line.paragraph .code-block pre,
+.mods-markdown .code-block pre {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--surface);
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
+  white-space: pre;
+}
+
+.line.paragraph .code-block-copy,
+.mods-markdown .code-block-copy {
+  position: static;
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.line.paragraph .code-block-copy:hover,
+.mods-markdown .code-block-copy:hover,
+.line.paragraph .code-block-copy:focus-visible,
+.mods-markdown .code-block-copy:focus-visible {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* The tiny hand-written highlighter's three token classes ("strings
+   green, keywords blue, comments muted" for
+   a command line; a fenced code block reuses the same three). */
+.tok-string {
+  color: var(--ok);
+}
+
+.tok-keyword {
+  color: var(--info);
+}
+
+.tok-comment {
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+.tok-var {
+  color: var(--wait);
+}
+
+/* A finished child agent's line: small mono in `--ink-2`, its link and
+   summary in `--ink`. */
+.line.agent-done {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 21px;
+  color: var(--ink-2);
+}
+
+.line.agent-done .agent-link {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.line.agent-done .agent-summary {
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The user bubble is a plain --surface card, not an accent fill, matching
+   the Claude desktop app's Code view, where a user's message is plain prose
+   on a quiet card. --ink on --surface measures 13.87:1 dark, 18.88:1 light
+   (hand WCAG arithmetic), both clear of the 4.5 floor. Prose sans at the
+   prose size, not mono: a user bubble is plain prose, never a code-styled
+   chip. */
+.line.user-turn {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: var(--radius-bubble);
+  padding: var(--space-2) var(--space-3);
+  width: fit-content;
+  max-width: 78%;
+  margin-left: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  position: relative;
+}
+
+/* One gap above every user card but the first, whatever line precedes it
+   (a fixed marker gets fixed spacing); it collapses with that
+   line's own margin-bottom, so an agent card's smaller one never
+   pulls a steer card up. */
+* + .line.user-turn {
+  margin-top: var(--space-3);
+}
+
+/* "Fork from here" sits one 8 px gap left of the user
+   card's foot, so its focus ring clears the bubble, shown while the card is
+   hovered or holds keyboard focus, the assistant action row's own button
+   look. Hidden by opacity with pointer events off, never `visibility`, so
+   Tab still reaches it while a blind click beside a card never forks. The
+   card's ::before spans the gap, so a mouse crossing it slowly keeps the
+   card hovered and reaches the button. */
+.line.user-turn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: var(--space-2);
+}
+
+.user-fork {
+  position: absolute;
+  right: calc(100% + var(--space-2));
+  bottom: var(--space-2);
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-state) var(--curve);
+}
+
+.line.user-turn:hover .user-fork,
+.line.user-turn:focus-within .user-fork {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.user-fork:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* A user card's thumbnails and file chips, above its
+   text. The chip is `--ink` on `--surface-2` (11.5:1 dark, 15.9:1 light):
+   white on a darkened card measures 1.9:1 in the light theme on a
+   `--surface` card. */
+.user-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  white-space: normal;
+}
+
+.user-thumb {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.22);
+  cursor: zoom-in;
+}
+
+.user-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.user-thumb.is-missing {
+  cursor: default;
+  font-size: 10px;
+  color: var(--accent-ink);
+  overflow-wrap: anywhere;
+}
+
+.user-thumb:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.user-file-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  height: 28px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.user-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-file-size {
+  flex: 0 0 auto;
+  font-size: 11px;
+}
+
+.image-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.82);
+  cursor: zoom-out;
+}
+
+.image-overlay img {
+  max-width: 92vw;
+  max-height: 88vh;
+  border-radius: var(--radius);
+  cursor: default;
+}
+
+.image-overlay-close {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 999px;
+  font-size: 20px;
+  line-height: 1;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+}
+
+.image-overlay-close:focus-visible {
+  box-shadow: 0 0 0 2px #000000, 0 0 0 4px #ffffff;
+  outline: none;
+}
+
+.line.thinking {
+  color: var(--ink-3);
+  font-style: normal;
+}
+
+/* Copy icon under an assistant paragraph, visible on hover or focus (spec
+   section 4). The row's own space is a fixed, always-on
+   margin (not a negative margin that only works while the row
+   is invisible), so the gap between a paragraph and whatever follows it
+   reads the same whether or not the cursor happens to be over it. */
+.assistant-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  opacity: 0;
+  transition: opacity var(--duration-state) var(--curve);
+}
+
+/* Prose then a tool group or a decision line, mid turn: the Claude desktop app
+   steps from the words to the line as evenly as from the line to the next
+   words, 34 to 36 px middle to middle, where the copy row made 54.
+   Claude desktop draws no copy row inside a turn, so this one is not drawn;
+   the row under a turn's last words stays. A decision line sits above the
+   group holding its call, so it follows prose as often as a group does and
+   takes the same gap. */
+.line.paragraph:has(+ .assistant-actions + :is(.line.activity-summary, .line.decision)) {
+  margin-bottom: var(--space-2);
+}
+
+.assistant-actions:has(+ :is(.line.activity-summary, .line.decision)) {
+  display: none;
+}
+
+.line.paragraph:hover + .assistant-actions,
+.assistant-actions:hover,
+.assistant-actions:focus-within {
+  opacity: 1;
+}
+
+.assistant-actions button {
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.assistant-actions button:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* A call and its result are ONE bordered card, never
+   two loose mono rows. The card itself is sans; only the
+   command block and the result's own output stay mono. */
+/* The card is the page ground in a faint hairline, a quiet frame,
+   with its command box one step raised inside it. */
+.line.tool-card {
+  border: 1px solid var(--line-card);
+  border-radius: var(--radius);
+  background: var(--ground);
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+/* A failed card keeps its quiet frame: the header's red "Failed (exit N)",
+   or "Failed" for any other tool, carries the state, as Codex marks a
+   failure with text alone. */
+
+/* A tool card's "Bash" is regular weight in the secondary ink, a label rather
+   than a heading, at the prose's own size (its cap height matches the
+   prose's); the meta beside it stays 12px. */
+.tool-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.tool-card-name {
+  flex: 0 0 auto;
+}
+
+/* A `!` line's card heads with its command in mono, cut to one
+   line (the whole command on hover). */
+.tool-card-name.shell-command {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+
+/* A spawn's heading carries its description, and a write that never
+   landed its target path, so either may shrink and cut. */
+.tool-card-name.spawn,
+.tool-card-name.has-target {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One monochrome glyph per tool kind, in every
+   header, never mixed: `toolKindGlyph` in transcript.js picks it, this just
+   colours it the same muted ink the delegated label and elapsed time use. */
+.tool-card-header svg {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+}
+
+/* A small muted word next to the name says the call was run by the vendor
+   CLI, not by Omnix. */
+.tool-card-header .tool-card-delegated {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* The +N/-M stat, shown once here and never repeated in the
+   result body once the call settles (`fillToolCardResult`). */
+.tool-card-header-stat {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Meta is sans, as the Claude desktop app draws a tool's duration; tabular figures keep
+   the digits aligned without borrowing the output's mono. */
+.tool-card-header .elapsed {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+/* A failed card's "Failed (exit N)" or "Failed", red and sans
+   before the muted duration (Codex's compact exec cell wording), and a
+   search or compare's exit 1 (no match, files differ), an answer rather
+   than a failure, muted like the duration. Either takes the header's push
+   to the right, so the duration sits flush after it. `--danger` on the
+   card's `--ground`: 6.24:1 dark, 5.26:1 light. */
+.tool-card-header .tool-card-failed,
+.tool-card-header .tool-card-exit {
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.tool-card-header .tool-card-failed {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.tool-card-header .tool-card-exit {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.tool-card-header .tool-card-failed + .elapsed,
+.tool-card-header .tool-card-exit + .elapsed {
+  margin-left: 0;
+}
+
+/* A denied card's elapsed is empty; its gap would leave "Denied" short of
+   the edge where every duration ends. */
+/* A call parked on its approval reads "waiting on you" in
+   the wait ink, so the parked state shows in the flow. */
+.tool-card-header .elapsed.is-parked {
+  color: var(--wait);
+}
+
+.tool-card-header .elapsed:empty {
+  display: none;
+}
+
+.tool-card-body {
+  margin-top: var(--space-2);
+}
+
+/* A call a fork closed says so in its header, in sans. */
+.tool-card-header .elapsed.is-failed {
+  font-family: var(--font-sans);
+}
+
+/* A write that failed or never ran folds its attempted diff behind this
+   sans toggle, above the diff so Hide stays where Show was. */
+.tool-card-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.tool-card-toggle:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.tool-card-toggle .chevron {
+  transition: transform var(--duration-state) var(--curve);
+}
+
+.tool-card-toggle[aria-expanded="true"] .chevron {
+  transform: rotate(90deg);
+}
+
+/* Opened, an attempted change keeps its signs but no green, red or tint,
+   so it never reads as an applied one. */
+.tool-card.not-applied .inline-diff .diff-added,
+.tool-card.not-applied .inline-diff .diff-removed {
+  color: var(--ink-2);
+  background: none;
+}
+
+/* Every file title (a write card's, the files changed card's, the
+   approval card's) is one style: 15 px regular sans, its counts at the
+   same size. */
+.tool-card-path {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  margin-bottom: var(--space-1);
+}
+
+/* A multi-file apply_patch card stacks one path + diff pair
+   per file (transcript.js's pushToolCard); every path after the first gets
+   space above it so the sections read as separate files, not one run-on
+   diff. */
+/* A file's own +N -N at the right of its title, as the files
+   changed rows carry theirs. */
+.tool-card-path {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.tool-card-path-stat {
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+/* A write that failed or never ran: its title is the bare path and its
+   proposed diff reads grey, no green or red claiming a change. */
+.tool-card.not-applied .inline-diff {
+  filter: saturate(0);
+}
+
+.tool-card-path:not(:first-child) {
+  margin-top: var(--space-3);
+}
+
+/* Titles with no diff between them (a Codex change without hunks) stack at
+   the files changed card's 26 px row pitch; the gap above is only for a
+   title that follows another file's diff. */
+.tool-card-path + .tool-card-path {
+  margin-top: 0;
+}
+
+.tool-card .count-added,
+.tool-card-header-stat .count-added,
+.tool-card-path-stat .count-added {
+  color: var(--diff-count-add);
+}
+
+.tool-card .count-removed,
+.tool-card-header-stat .count-removed,
+.tool-card-path-stat .count-removed {
+  color: var(--diff-count-del);
+}
+
+/* spawn_agent's own readable result, "Started agent <link>",
+   the same underlined link style `.line.agent-done .agent-link` already
+   uses, generalised so both places share it. */
+.tool-result-body .tool-result-spawn {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.agent-link {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+/* The expanded card's own output area, capped at ~600px with its
+   own thin scrollbar, pinned to the tail by `renderResultBody`, a flat mono
+   scroll region with no extra box around it. */
+.tool-card-result {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.tool-card-result .tool-result-body {
+  max-height: 600px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.tool-card-result .tool-result-body pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A control, so sans; tabular figures keep its count steady. */
+.tool-card-result .result-more {
+  display: block;
+  margin-top: var(--space-1);
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.tool-card-result .result-more:hover,
+.tool-card-result .result-more:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* An exec card's head and tail preview puts the "… +N lines"
+   toggle between the two halves (Codex's middle ellipsis), so it needs
+   room on both sides. Expanded, the output scrolls in its own box and the
+   toggle sits under that box, never inside it, so folding a long output
+   back never means scrolling to its end first. The output is the
+   secondary `--ink-soft`, one step under prose as the Claude desktop app draws it, muted
+   kept for the meta around it. It draws no rule between the command
+   box and the output, only the gap. */
+.tool-card-result:has(> .exec-output) {
+  border-top: none;
+  padding-top: 0;
+}
+
+/* The Claude desktop app draws the output at the command box's own size. */
+.tool-card-result .exec-output {
+  max-height: none;
+  overflow: visible;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* The Claude desktop app's output rows sit about 1.6 of their size apart. */
+.tool-card-result .exec-output pre {
+  line-height: 1.6;
+}
+
+/* A 5000 line output scrolls inside its box, so its thumb stays drawn in
+   a visible ink (the Claude desktop app shows its output's scrollbar). */
+.exec-output .exec-scroll {
+  max-height: 600px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-3) transparent;
+}
+
+.tool-card-result .exec-output .result-more {
+  margin: var(--space-1) 0;
+}
+
+/* The cut marker, `… N lines not kept`, is words the harness writes where
+   output would be, so it reads as the muted sans note does, in the flow. */
+.exec-output .exec-muted {
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+/* A write over a file already there says its earlier lines are not shown,
+   muted sans at the card's meta size, as the note below; `--ink-2` on the
+   card's `--ground` measures 6.49 dark and 5.66 light. */
+.tool-card-body .tool-card-replaced {
+  margin: 0 0 var(--space-1);
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+/* A note the harness writes about the output, "No output", is not output:
+   muted sans at the card's meta size. */
+.exec-output .exec-note {
+  margin: 0;
+  color: var(--ink-2);
+  font-family: var(--font-sans);
+  font-size: 12px;
+}
+
+/* ANSI colour in command output, onto measured tokens only.
+   On the card's `--ground`, dark then light: `--ink` 15.88/19.44, `--ink-2`
+   6.49/5.66, `--danger` 6.24/5.26, `--ok` 8.70/5.07, `--wait` 9.45/5.93,
+   `--info` 9.83/5.39, `--ink-soft` 10.19/11.24. The command box's
+   `--surface-inset`, dark then light: `--ink` 15.15/18.46, `--ink-2`
+   6.19/5.37, `--info` 9.37/5.12, `--ok` 8.30/4.82, `--wait` 9.01/5.63. The `--line-card` hairline is not text
+   and matches the Claude desktop app's own (1.33:1 there, 1.33/1.28 here). */
+.exec-output .ansi-bold {
+  font-weight: 600;
+}
+
+.exec-output .ansi-red {
+  color: var(--danger);
+}
+
+.exec-output .ansi-green {
+  color: var(--ok);
+}
+
+.exec-output .ansi-yellow {
+  color: var(--wait);
+}
+
+.exec-output .ansi-blue {
+  color: var(--info);
+}
+
+/* The command block, an inset darker box with a "$ " prefix
+   (`highlightShellLine` writes the prefix as plain text before the first
+   highlighted word), hanging indent so a wrapped line reads as continuing
+   the same command rather than a second one. */
+.tool-card-body .command-block {
+  background: var(--surface-inset);
+  border: 1px solid var(--line-card);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+}
+
+.tool-card-body .command-block pre {
+  margin: 0;
+  padding-left: 1.4em;
+  text-indent: -1.4em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: none;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.tool-card-body .command-block pre::before {
+  content: "$ ";
+  color: var(--ink);
+}
+
+/* The shared readable-fields list (spawn_agent, Read/Grep/Glob/
+   Agent, and the generic key-value fallback for any other tool), labelled
+   rows, never a JSON dump. */
+.tool-fields,
+.spawn-agent-fields {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  font-size: 13px;
+}
+
+.tool-fields dt,
+.spawn-agent-fields dt {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.tool-fields dd,
+.spawn-agent-fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A subagent card is a visual SIBLING of the regular tool
+   card, with the same border/radius/background/padding treatment as `.line.tool-card`
+   above, so a reader does not learn
+   two different "this is a card" shapes. Once it fails it keeps the same
+   quiet frame and its header's status word, "Failed", reads red, the
+   treatment a failed tool card's header word gets. */
+.line.agent-group {
+  border: 1px solid var(--line-card);
+  border-radius: var(--radius);
+  background: var(--ground);
+  padding: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.line.agent-group.is-failed .agent-group-status {
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.agent-group-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.agent-group-icon {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  flex: 0 0 auto;
+}
+
+.agent-group-header .verb {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The status word ("Done"/"Running"/"Failed") and the elapsed
+   time both render sans, muted (not the mono the rest of a tool card's own
+   elapsed uses), a subagent card's own convention, apart from the ordinary
+   tool card it otherwise matches. "N rows" is dropped entirely
+   (`renderAgentGroupMeta` in transcript.js), meaningless for a subagent. */
+.agent-group-status,
+.agent-group-meta {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.agent-group-header .chevron {
+  color: var(--ink-2);
+  transition: transform var(--duration-state) var(--curve);
+}
+
+.agent-group-header[aria-expanded="true"] .chevron {
+  transform: rotate(90deg);
+}
+
+/* "expanding shows its own nested collapsed tool lines, indented":
+   a top border plus a little indent under the card so the nested rows read
+   as belonging to it rather than sitting flush with the top level
+   transcript, the group itself being a full width card rather than a
+   fit-content pill. */
+.agent-group-body {
+  margin-top: var(--space-2);
+  padding: var(--space-2) 0 0 var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.agent-group-body .line.tool-card {
+  background: var(--surface-2);
+}
+
+/* A real bordered card with sans rows. The Claude desktop app's card is the page ground in the tool card's
+   hairline, its title and rows at the prose's size in regular weight, the
+   header and every row one 26px pitch (the Claude desktop app's rows sit about 26px apart
+   at 1:1) inside a 4px vertical pad. */
+.files-changed-card {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  border: 1px solid var(--line-card);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-2);
+  background: var(--ground);
+}
+
+/* The header and each file row: glyph, name, counts, chevron, the same
+   height and the same columns, so a header's text lines up with its rows.
+   A one-file card's header is that file's row (Codex titles the one file
+   and shows its diff); several files fold under an "Edited N files"
+   header. */
+.files-changed-header,
+.files-changed-card .file-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.files-changed-title,
+.files-changed-card .file-row .path-chip {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* One 16px box for the card's diff mark and each row's file icon. */
+.files-changed-glyph,
+.files-changed-card .file-row .file-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-2);
+}
+
+.files-changed-stat,
+.files-changed-card .file-row .file-row-counts {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* "the header +4 is white", both the header's own totals and each
+   row's own count need the shared green/red pair explicitly, since neither
+   sits inside a `.tool-card`. */
+.files-changed-card .count-added {
+  color: var(--diff-count-add);
+}
+
+.files-changed-card .count-removed {
+  color: var(--diff-count-del);
+}
+
+/* An undone turn's rows open nothing: their changes left the files and the
+   diff pane (undo.js takes them out of the tab order too). */
+.files-changed-card.is-undone .opens-diff {
+  cursor: default;
+  pointer-events: none;
+}
+
+.files-changed-card.is-undone .opens-diff > .chevron {
+  visibility: hidden;
+}
+
+/* A change nobody counted names its kind where the count would sit. */
+.files-changed-card .file-row-kind {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+}
+
+/* A command's write says it kept no diff where a count sits. */
+.files-changed-card .file-row .file-row-note {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+}
+
+/* The header, then a turn's Undo (or "Undone" and Redo), then
+   the totals and chevron on the same row; a refusal's reason wraps onto
+   its own line below. */
+.files-changed-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+}
+
+/* A zero basis, not the header's own 100% width, so the actions stay on
+   the header's line and only the error wraps. */
+.files-changed-top .files-changed-header {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+}
+
+/* The header's totals and chevron, after any Undo, in the rows' right
+   column. */
+.files-changed-tail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  cursor: pointer;
+}
+
+.files-changed-top:has(> .files-changed-header[aria-expanded="true"]) > .files-changed-tail > .chevron {
+  transform: rotate(90deg);
+}
+
+.files-changed-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.files-changed-undone {
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.files-changed-error {
+  flex-basis: 100%;
+  color: var(--danger);
+  font-size: 12px;
+}
+
+.files-changed-error:empty {
+  display: none;
+}
+
+.files-changed-undo {
+  height: 24px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* The surface-2 hover step every other hoverable control here takes. */
+.files-changed-undo:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.files-changed-undo:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.files-changed-undo:disabled {
+  cursor: default;
+  color: var(--ink-2);
+}
+
+/* An undone turn's counts step down to ink-2: the files no longer hold
+   those changes. */
+.files-changed-card.is-undone .count-added,
+.files-changed-card.is-undone .count-removed {
+  color: var(--ink-2);
+}
+
+.undo-dialog-files {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  max-height: 160px;
+  overflow-y: auto;
+  list-style: none;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* Header and row chevrons are one grey, as in the Claude desktop app. A several-file
+   header's turns down while its rows show, as the summary line's does; a
+   file row's turns down while its diff is open. A plain row keeps an empty
+   slot, so its counts end in the same column as its siblings'. */
+.files-changed-card .chevron {
+  color: var(--ink-2);
+  transition: transform var(--duration-state) var(--curve);
+}
+
+.files-changed-card .is-open > .chevron,
+.files-changed-header[aria-expanded="true"] > .chevron {
+  transform: rotate(90deg);
+}
+
+/* The hover is one step above the ground (rgb(38,38,38) on
+   rgb(21,21,21)), painted out to 3px inside the card's border by two side
+   shadows, so it reaches almost the card's width without widening the row
+   (no stray scroll) or covering the rows above and below. */
+.files-changed-header:not(.is-static):hover,
+.files-changed-card .file-row:not(.is-static):hover,
+.files-changed-card .file-row.is-open {
+  background: var(--surface-hover);
+  box-shadow:
+    calc(3px - var(--space-3)) 0 0 var(--surface-hover),
+    calc(var(--space-3) - 3px) 0 0 var(--surface-hover);
+}
+
+/* A deleted file's row opens onto nothing, so it is no control. */
+.files-changed-header.is-static,
+.files-changed-card .file-row.is-static {
+  cursor: default;
+}
+
+/* Unscoped (not limited to `.files-changed-card .inline-diff`) so a
+   tool card's own Edit/Write diff (`tool-card-body .inline-diff`, the same
+   markup `renderInlineDiff` builds for both) gets the same mono, line
+   numbers and add/remove backgrounds as the files-changed card's own diff,
+   instead of rendering as sans prose with no line colour at all. */
+.inline-diff {
+  margin: var(--space-1) 0 var(--space-2);
+  background: var(--surface);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.tool-card-body .inline-diff {
+  margin: 0;
+  background: var(--ground);
+}
+
+/* The gap mark between two hunks, muted, never the line ink. The
+   approval card draws this same markup (`renderInlineDiff`). */
+.inline-diff .inline-diff-hunk-header {
+  color: var(--ink-2);
+  margin-top: var(--space-1);
+}
+
+.inline-diff .diff-line {
+  display: flex;
+  gap: var(--space-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0 var(--space-1);
+  border-radius: 3px;
+}
+
+/* A real line-number gutter (git's own convention), never selected along
+   with the line text since it sits in its own flex item rather than inline
+   with the `+`/`-` marker. */
+/* Line numbers are read, so --ink-2: on the add and remove tints 4.62 and
+   4.99 dark, 5.11 and 5.02 light (--ink-3 measured 2.1). */
+.inline-diff .diff-line-no {
+  flex: 0 0 auto;
+  min-width: 2.5em;
+  text-align: right;
+  color: var(--ink-2);
+  user-select: none;
+}
+
+/* A subtle background per side, distinct in each theme, both
+   measured for adequate contrast against the line's own ink (see
+   tokens.css's contrast block for the exact ratios). */
+.inline-diff .diff-added {
+  color: var(--diff-count-add);
+  background: var(--diff-add-bg);
+}
+
+.inline-diff .diff-removed {
+  color: var(--diff-count-del);
+  background: var(--diff-del-bg);
+}
+
+.inline-diff .diff-context {
+  color: var(--ink-2);
+}
+
+/* The one shared system notice style
+   (compaction, a context edit, a route change, an aborted turn, and a plain
+   `error`), a paragraph in default ink; `is-error` is the only thing that
+   moves it to `--danger`, so a top level error and a tool result's own
+   error finally read the same way. */
+.line.notice {
+  color: var(--ink-2);
+  /* The flow lines' one size, as the streak line above it. */
+  font-size: 15px;
+}
+
+.line.notice.is-error {
+  color: var(--danger);
+}
+
+/* A fork's marker is a fixed marker with one gap above it,
+   12 px after a card and after words alike. After words it sits under the
+   copy row, as a following user card does: the copied reply is a turn's
+   last words, and Claude desktop keeps Copy under those. */
+.line.notice.is-fork {
+  margin-top: var(--space-3);
+}
+
+/* A fork cut at its first message holds only the marker: it starts where
+   a first user card does, with no gap above it. */
+.line.notice.is-fork:first-child {
+  margin-top: 0;
+}
+
+/* A fork's marker names its source as a link back, in
+   `--ink` and underlined at rest so it reads as one; its hover drops the
+   underline's gap. */
+.line.notice .notice-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.line.notice .notice-link:hover {
+  text-underline-offset: 1px;
+}
+
+/* The decision line a settled approval leaves in the flow. It is
+   a flow line like the streak line above it, so it takes that line's size,
+   muted ink and box (the Claude desktop app draws every flow line one way): prose sits as
+   far above a decision line as above a streak line. */
+.line.decision {
+  font-size: 15px;
+  color: var(--ink-summary);
+  padding: var(--space-1) 0;
+  margin-bottom: var(--space-2);
+}
+
+/* A decision line over its group steps to the group as prose steps to
+   the line, about 34 px middle to middle: the group's own top padding
+   stands in for half the flow gap. */
+.line.decision:has(+ .line.activity-summary) {
+  margin-bottom: var(--space-1);
+}
+
+/* Only the command a decision names is code; the sentence stays sans. The
+   chip takes the prose chip's size step and the line's own ink, as Codex
+   draws the command at the line's weight, on the command box's inset
+   ground in the card hairline, where it holds 4.5:1 (--ink-summary 5.16
+   dark, 4.84 or better light). A quarter em each side keeps it off the
+   words around it. A streak line naming a command sets it the same way. */
+.line.decision code,
+.activity-summary-text code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--surface-inset);
+  border: 1px solid var(--line-card);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin: 0 0.25em;
+  color: inherit;
+}
+
+/* A denial's note follows the chip with a colon: no gap before it. */
+.line.decision code.chip-before-note {
+  margin-right: 0;
+}
+
+/* Only the glyph carries the verdict's colour,
+   `--ok` for an allow and `--danger` for a denial or a cancel (on ground
+   8.46 / 5.07 and 6.06 / 5.26); the sentence stays in the line's ink. */
+.line.decision .decision-glyph {
+  color: var(--ok);
+}
+
+.line.decision .decision-chip {
+  font-family: var(--font-mono);
+}
+
+.line.decision.is-denied .decision-glyph {
+  color: var(--danger);
+}
+
+/* The Codex style notification card, a full width filled accent
+   card in monospace white-on-accent text; `--accent` covers this fill, so
+   no separate `--notify` token is added. */
+.notification-card {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: var(--radius-overlay);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The collapsed activity summary, folded by default; its own body
+   holds exactly the rows it swallowed, one surface step lighter than a
+   top-level tool row, the same convention an agent group's own body uses. */
+.line.activity-summary {
+  margin-bottom: var(--space-2);
+}
+
+/* The Claude desktop app's grey sans line ("Exécuté une commande, a utilisé
+   un outil ›"), roughly rgb(134,135,130): --ink-summary, its summary
+   grey, measured in DESIGN.md's "Colour" table. */
+/* Block, not flex: its parts are text nodes and spans, so the " · " and
+   the space before the chevron set the gaps, evenly. */
+.activity-summary-line {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  font-family: var(--font-sans);
+  color: var(--ink-summary);
+  /* The prose's own size, only its ink muted (as in the Claude desktop app). */
+  font-size: 15px;
+  padding: var(--space-1) 0;
+  cursor: pointer;
+}
+
+.activity-summary-line:hover {
+  color: var(--ink);
+}
+
+/* One line however long its path: the words end in an ellipsis before the
+   chevron, never breaking inside a name. */
+.activity-summary-text {
+  display: inline-block;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+/* One chevron everywhere (the Claude desktop app draws the same `>` in every
+   row), a drawn stroke as tall as the x-height (`chevronGlyph`) in a square
+   box turning about its own centre, so the open chevron keeps the space
+   before it and its size, centred on the line. */
+.chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  line-height: 1;
+  vertical-align: middle;
+  overflow: hidden;
+  transform-origin: 50% 50%;
+}
+
+.activity-summary-line .chevron {
+  transition: transform var(--duration-state) var(--curve);
+}
+
+.activity-summary-line[aria-expanded="true"] .chevron {
+  transform: rotate(90deg);
+}
+
+/* D new item: a running call's own live verb, with a small spinner. */
+.activity-spinner {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--ink-2);
+  animation: activity-spin 0.8s linear infinite;
+}
+
+/* Inline in the block summary line: a box of its own, set on the text's
+   middle, with the running label's gap after it. */
+.activity-summary-line .activity-spinner {
+  display: inline-block;
+  vertical-align: -1px;
+  margin-right: var(--space-2);
+}
+
+@keyframes activity-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* An error in this streak reads on the summary line itself, visible
+   without opening it; the line stays muted and only its "N
+   failed" fragment is red. */
+.activity-summary-line .activity-failed {
+  color: var(--danger);
+}
+
+/* The cards sit flush with the prose and the summary line, as the Claude desktop app's
+   card starts at the text's own left edge. */
+.activity-summary-body {
+  padding-left: 0;
+}
+
+/* An open group's last card sits as far above the next prose as a summary
+   line does (about 27 to 31 px in the Claude desktop app from a card's edge to the next
+   line's middle), not the 19 px the line's own margin left. */
+.activity-summary-body > .line.tool-card:last-child {
+  margin-bottom: var(--space-4);
+}
+
+.line.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.line.divider::before,
+.line.divider::after {
+  content: "";
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--line);
+}
+
+/* Shown once the user scrolls away from the bottom
+   (`transcript.js`'s `updateJumpPill`, positioned off the container's own
+   bounding rect so it needs no positioning context from another file
+   in the page). */
+.jump-to-latest {
+  position: fixed;
+  transform: translateX(-50%);
+  z-index: 20;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  padding: var(--space-1) var(--space-3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  cursor: pointer;
+}
+
+.jump-to-latest:hover {
+  background: var(--surface-2);
+}
+
+/* A long session opens on its last 50 messages; the
+   earlier ones come back from this button at the top. */
+/* Only while Load earlier messages inserts: it keeps the reader's place
+   by hand, and the browser's own anchoring would move it twice. */
+#transcript.loading-earlier {
+  overflow-anchor: none;
+}
+
+.load-earlier {
+  display: block;
+  margin: var(--space-2) auto var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 12px;
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+}
+
+.load-earlier:hover {
+  background: var(--surface-2);
+}
+
+/* The whole card is capped at ~45% of the viewport (it had no cap at
+   all, only its own `.body` did, so the title/reason/actions around a tall
+   diff could still push the Allow/Deny row off screen); one scrollbar for
+   the whole card rather than a nested one. */
+#approval-card {
+  margin: 0 auto var(--space-4);
+  max-width: var(--container-max);
+  min-width: 0;
+  width: calc(100% - 2 * var(--gutter));
+  max-height: 45vh;
+  overflow-y: auto;
+  border: 1px solid var(--line-strong);
+  border-left: 3px solid var(--wait);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--space-3) var(--space-4);
+  animation: card-enter var(--duration-card) var(--curve);
+}
+
+@keyframes card-enter {
+  from {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+#approval-card[hidden] {
+  display: none;
+}
+
+#approval-card .title {
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+#approval-card .body {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--field);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A spawn's fields are prose, not code. */
+#approval-card .body.fields {
+  font-family: var(--font-sans);
+  white-space: normal;
+}
+
+/* A patch's body is its file titles over the transcript's own inline
+   diffs (`renderInlineDiff`), so one change is drawn one way everywhere. */
+#approval-card .body.diff {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  background: none;
+  padding: 0;
+  white-space: normal;
+}
+
+#approval-card .inline-diff {
+  background: var(--ground);
+}
+
+/* A numbered option LIST (Codex's own overlay shape), one row per
+   line, rather than three side by side buttons. */
+#approval-card .actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+}
+
+#approval-card button {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Every row reads alike in the card's ink, and the
+   focused one carries Codex's `›` on a `--surface-2` fill (ink 13.77 /
+   15.86 on it), the desktop form of its reversed row. The glyph holds its
+   width on every row, so the labels never shift as focus moves. */
+#approval-card .actions > button {
+  color: var(--ink);
+}
+
+#approval-card .actions > button::before {
+  content: "›";
+  display: inline-block;
+  width: 1.2em;
+  visibility: hidden;
+}
+
+/* The selected row keeps its pointer while focus is elsewhere, in the
+   muted ink (5.52 dark, 4.60 light on --surface), and takes the card's
+   ink back with focus. */
+#approval-card .actions > button.is-selected::before {
+  visibility: visible;
+  color: var(--ink-2);
+}
+
+#approval-card .actions > button:focus::before {
+  visibility: visible;
+  color: inherit;
+}
+
+#approval-card .actions > button:focus {
+  background: var(--surface-2);
+}
+
+#approval-card button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+#approval-card .approval-reason {
+  color: var(--ink-2);
+  font-size: 13px;
+  margin-bottom: var(--space-2);
+}
+
+/* An escalation's mode and justification under the
+   title, the same ink as the call's own reason. */
+#approval-card .approval-escalation {
+  color: var(--ink-2);
+  font-size: 13px;
+  margin-bottom: var(--space-2);
+}
+
+#approval-card .approval-note-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
+#approval-card .approval-note {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  resize: vertical;
+  min-height: 48px;
+}
+
+#approval-card .approval-note-send {
+  align-self: flex-end;
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* "Enter to confirm, Esc to deny", the keys in 600. */
+#approval-card .approval-hint {
+  margin-top: var(--space-2);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+#approval-card .approval-hint b {
+  font-weight: 600;
+}
+
+/* A run of consecutive reads, one bordered row like a tool card
+   ("Read 3 files" in the header's label ink, the names muted after it,
+   cut with an ellipsis), its cards folded under it and indented the way an
+   agent group nests its rows. */
+.line.read-run {
+  border: 1px solid var(--line-card);
+  border-radius: var(--radius);
+  background: var(--ground);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.read-run-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: none;
+  background: none;
+  padding: var(--space-1) 0;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.read-run-line svg {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+}
+
+.read-run-title {
+  flex: 0 0 auto;
+}
+
+.read-run-names {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+
+.read-run-line .chevron {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--ink-2);
+  transition: transform var(--duration-state) var(--curve);
+}
+
+.read-run-line[aria-expanded="true"] .chevron {
+  transform: rotate(90deg);
+}
+
+.read-run-line:hover .read-run-title,
+.read-run-line:focus-visible .read-run-title {
+  color: var(--ink);
+}
+
+.read-run-body {
+  margin-top: var(--space-2);
+  padding: var(--space-2) 0 0 var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+/* The run's cards are flat rows inside its frame, one border deep, as
+   Claude desktop opens a grouped line onto plain rows, at a dense pitch:
+   one small step between rows and none under the last, as the Claude desktop app packs an
+   opened card, so an opened run never outgrows its cards standing alone. */
+.read-run-body .line.tool-card {
+  border: none;
+  background: none;
+  padding: var(--space-1) 0;
+  margin-bottom: 0;
+}
+
+.read-run-body .line.tool-card:first-child {
+  padding-top: 0;
+}
+
+/* Each row after the first starts under a `--line` hairline, so a row's
+   count ("Read 1 line") reads as closing its own row, not as the start of
+   the next one at the same even pitch. */
+.read-run-body .line.tool-card + .line.tool-card {
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-2);
+}
+
+/* A run that is its streak's only row: the streak's summary already reads
+   "Read 3 files", so the run drops its own frame and header and its cards
+   sit straight under the summary. */
+.line.read-run.is-sole {
+  border: none;
+  padding: 0;
+  background: none;
+}
+
+.read-run.is-sole > .read-run-line {
+  display: none;
+}
+
+.read-run.is-sole > .read-run-body {
+  margin-top: 0;
+  padding: 0;
+  border-top: none;
+}
+
+.read-run-body .line.tool-card:last-child {
+  padding-bottom: 0;
+}
+
+/* A successful read, search or listing reads as one muted count,
+   Claude Code's "Read 42 lines", a control and so sans, opening onto the
+   output under it. */
+.tool-card-result:has(> .tool-output-fold) {
+  border-top: none;
+  padding-top: 0;
+}
+
+.tool-output-count {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: none;
+  background: none;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+button.tool-output-count {
+  cursor: pointer;
+}
+
+button.tool-output-count:hover,
+button.tool-output-count:focus-visible {
+  color: var(--ink);
+}
+
+.tool-output-count .chevron {
+  transition: transform var(--duration-state) var(--curve);
+}
+
+.tool-output-count[aria-expanded="true"] .chevron {
+  transform: rotate(90deg);
+}
+
+.tool-output-fold > .tool-result-body {
+  margin-top: var(--space-2);
+}
+
+/* A running command's live output under its card, the
+   result's own mono and size, its newest lines kept in view. */
+.tool-card-live {
+  margin: var(--space-2) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  max-height: 160px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* What a child agent tool's result told the parent, in one line. */
+.tool-card-agent-summary {
+  margin-top: var(--space-2);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.tool-card-agent-summary.is-error,
+.line.agent-done.is-error .verb {
+  color: var(--danger);
+}
+
+.tool-card .agent-link {
+  margin-top: var(--space-1);
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  padding: 0;
+}
+
+/* An expired CLI login's fix, under its error line. */
+.line.notice.is-fix {
+  color: var(--ink);
+}
+
+/* A refused settings file: a warning line, never a failed turn. */
+.line.notice.is-warning {
+  color: var(--wait);
+}
+
+/* A hook that ran apart from its event's path, one muted row
+   (event, program, outcome, message). */
+.line.notice.is-hook {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+
+/* A turn a hook started, its text under a quiet System
+   label, never the person's bubble. */
+.line.notice.is-system .system-turn-text {
+  white-space: pre-wrap;
+}
+
+/* A trust proposal's hooks: event, then what it runs, then its hash. */
+#approval-card .body.trust {
+  font-family: var(--font-sans);
+  white-space: normal;
+}
+
+#approval-card .trust-hooks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+#approval-card .trust-hooks li {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+#approval-card .trust-event {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+#approval-card .trust-runs {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+#approval-card .trust-hash {
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* Auto mode's judgement of a call, one muted line on
+   the call's card, the error tone for a deny; and an ask's reason on the
+   approval card, right above its buttons. */
+.tool-card-auto {
+  margin-top: var(--space-1);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.tool-card-auto.is-error {
+  color: var(--danger);
+}
+
+#approval-card .approval-auto {
+  margin: var(--space-2) 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* An MCP tool's server, a chip before the tool's own
+   name, in the user file chip's pair (--ink on --surface-2: 11.5:1 dark,
+   15.9:1 light). */
+.tool-card-header .tool-card-server {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 6px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* The line a search hit opened, outlined for a moment. */
+.line.search-target,
+[data-seq].search-target {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}

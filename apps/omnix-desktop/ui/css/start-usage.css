@@ -1,0 +1,324 @@
+/* The usage panel on the empty session screen. Out of the grid
+   flow so #main's rows keep their places: it sits under the header, over
+   the empty transcript, and is hidden once the session has drawn anything.
+   Sizes follow DESIGN.md "Type" and "Shape and space": 13 px small text, Plex Mono tabular for the
+   numbers, --space steps, a 6 px card on --surface, no border, no accent;
+   the bar's hue is the limit state's alone. */
+
+/* The panel shares the transcript's grid row, so it is bounded by the room
+   between the header and the composer and scrolls inside it instead of
+   covering the composer. */
+#main > #transcript,
+#main > #start-usage {
+  grid-area: 2 / 1;
+}
+
+#start-usage {
+  align-self: start;
+  min-height: 0;
+  max-height: calc(100% - var(--space-6) - var(--space-4));
+  overflow-y: auto;
+  width: calc(100% - 2 * var(--gutter));
+  max-width: var(--container-max);
+  margin: var(--space-6) auto var(--space-4);
+  padding: var(--space-4);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--ink-2);
+  background: var(--surface);
+  border-radius: var(--radius);
+  z-index: 1;
+}
+
+#start-usage[hidden] {
+  display: none;
+}
+
+.su-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.su-provider,
+.su-heading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.su-row {
+  display: grid;
+  grid-template-columns: 148px minmax(48px, 1fr) 104px 136px;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.su-pct,
+.su-reset,
+.su-total {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+/* The panel's small text tracks 0.01em (DESIGN.md "Type"); the mono numbers track 0. */
+.su-pct,
+.su-reset,
+.su-total,
+.su-stat-value,
+.su-models td {
+  letter-spacing: 0;
+}
+
+.su-word,
+.su-total-label {
+  letter-spacing: 0.01em;
+}
+
+.su-pct {
+  text-align: right;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.su-word {
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+.su-reset {
+  text-align: right;
+}
+
+.su-bar {
+  height: 4px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.su-fill {
+  display: block;
+  height: 100%;
+  background: var(--ink-2);
+}
+
+.su-fill.su-high {
+  background: var(--wait);
+}
+
+.su-fill.su-hit {
+  background: var(--danger);
+}
+
+.su-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.su-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.su-range,
+.su-view {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.su-range-button,
+.su-view-button {
+  min-height: 28px;
+  padding: 0 var(--space-3);
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink-2);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.su-range-button[aria-pressed="true"],
+.su-view-button[aria-pressed="true"] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.su-range-button:focus-visible,
+.su-view-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* The history rows sit on the limit rows' columns: the label in the first,
+   the value or the heatmap in the bar's column. */
+.su-stat,
+.su-heat {
+  display: grid;
+  grid-template-columns: 148px minmax(48px, 1fr) 104px 136px;
+  align-items: center;
+  column-gap: var(--space-3);
+}
+
+.su-stat-value,
+.su-days {
+  grid-column: 2;
+}
+
+.su-stat-value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* The Models view: one row per model for the range. */
+.su-models {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.su-models th,
+.su-models td {
+  padding: var(--space-1) 0;
+  text-align: right;
+  font-weight: 400;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.su-models td {
+  line-height: 1.5;
+}
+
+.su-models th {
+  font-family: var(--font-sans);
+  color: var(--ink-2);
+}
+
+.su-models td.su-model-n {
+  font-weight: 500;
+}
+
+.su-models .su-model-name {
+  text-align: left;
+}
+
+/* The heatmap is the sessions per day over 30 days: one square per day in
+   the bar's column (the same width as the limit bars), an outline when empty
+   and the ink at four strengths when not, so the lightest still clears 3:1
+   against the card in both themes. Square cells with a 4 px gap, as the
+   limit bars are square ended; today carries a 1 px ring. */
+.su-days {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.su-day {
+  aspect-ratio: 1;
+  background: var(--ink);
+}
+
+.su-day-0 {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.su-day-1 {
+  opacity: 0.55;
+}
+
+.su-day-2 {
+  opacity: 0.7;
+}
+
+.su-day-3 {
+  opacity: 0.85;
+}
+
+.su-today {
+  outline: 1px solid var(--ink);
+  outline-offset: 1px;
+}
+
+.su-note {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.su-bar-none {
+  display: block;
+}
+
+.su-totals {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+}
+
+.su-total {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.su-total-label {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* #main under 560 px (base.css's `.main-narrow` on the shell): the labels
+   stack over the bar instead of sharing its row. */
+.main-narrow #start-usage .su-row {
+  grid-template-columns: 1fr auto;
+  row-gap: var(--space-1);
+}
+
+.main-narrow #start-usage .su-bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.main-narrow #start-usage .su-bar-none {
+  display: none;
+}
+
+.main-narrow #start-usage .su-reset {
+  grid-column: 1 / -1;
+  text-align: left;
+}
+
+/* A stat keeps the limit rows' shape here: label left, value right. */
+.main-narrow #start-usage .su-stat {
+  grid-template-columns: 1fr auto;
+}
+
+.main-narrow #start-usage .su-stat-value {
+  grid-column: 2;
+}
+
+.main-narrow #start-usage .su-heat {
+  grid-template-columns: 1fr;
+  row-gap: var(--space-1);
+}
+
+.main-narrow #start-usage .su-days {
+  grid-column: 1;
+}

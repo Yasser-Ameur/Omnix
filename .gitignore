@@ -1,0 +1,22 @@
+# Build output
+/target/
+
+# The `.omnix/` folder Omnix makes in a project it works on (its git
+# worktrees). Never committed.
+/.omnix/
+
+# Editor and OS noise
+*.swp
+.DS_Store
+Thumbs.db
+
+# Python bytecode from the asset scripts
+__pycache__/
+
+# The Tauri sidecar `bundle.externalBin` names: the `desktop` CI job (or a
+# local dry run) copies a built `omnix` binary here before `cargo build` or
+# `cargo tauri build`; never committed.
+/apps/omnix-desktop/binaries/
+
+# The declarations a mod load writes into a mod folder.
+/mods/*/.claude-plugin/types/

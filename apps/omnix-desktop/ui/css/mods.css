@@ -1,0 +1,249 @@
+/* A mod's drawings (ui/js/mods.js). Tokens only, both themes. */
+
+/* The panes: one card each, the right column's 12 px gap between cards. */
+.mods-panes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.mods-panes:empty {
+  display: none;
+}
+
+/* The band and the status lines sit inside the composer's own gutters. The
+   band sits on --surface, where every palette ink keeps 4.5:1 in both
+   themes (--surface-2 drops the light theme's --ok to 4.14). */
+.mods-band {
+  margin: 0 auto var(--space-2);
+  max-width: calc(var(--composer-max) - 2 * var(--gutter));
+  width: calc(100% - 2 * var(--gutter));
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.mods-status {
+  margin: var(--space-1) auto 0;
+  max-width: calc(var(--composer-max) - 2 * var(--gutter));
+  width: calc(100% - 2 * var(--gutter));
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.mods-status-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mods-pane .mods-body {
+  padding: var(--space-2) var(--space-3);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.mods-box {
+  min-width: 0;
+}
+
+.mods-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Muted text at --ink-2, which keeps 4.5:1 on every mods surface. */
+.mods-dim {
+  color: var(--ink-2);
+}
+
+.mods-dim-border {
+  border-color: var(--line) !important;
+}
+
+.mods-button {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.mods-button:hover {
+  background: var(--surface-hover);
+}
+
+.mods-button.is-primary {
+  background: var(--accent);
+  border-color: var(--accent-edge);
+  color: var(--accent-ink);
+}
+
+.mods-button:focus-visible,
+.mods-input input:focus-visible,
+.mods-select select:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.mods-link {
+  color: var(--info);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.mods-code {
+  margin: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--surface-inset);
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+/* A mod's Markdown, drawn by the transcript's renderer, in its sizes. */
+.mods-markdown {
+  overflow-wrap: anywhere;
+}
+
+.mods-markdown .md-p,
+.mods-markdown ul,
+.mods-markdown ol {
+  margin: 0 0 var(--space-2);
+}
+
+.mods-markdown ul,
+.mods-markdown ol {
+  padding-left: var(--space-6);
+}
+
+.mods-markdown ul {
+  list-style: disc;
+}
+
+.mods-markdown ol {
+  list-style: decimal;
+}
+
+.mods-markdown li {
+  margin-bottom: var(--space-1);
+}
+
+.mods-markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.mods-markdown .md-h {
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Inline code only: a fenced block's `<code>` keeps the transcript's size. */
+.mods-markdown :not(pre) > code {
+  padding: 0 4px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--code-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.mods-markdown a {
+  color: var(--info);
+}
+
+/* An Input or a Select: its label over the field, the app's field style,
+   one height for both. */
+.mods-input,
+.mods-select {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.mods-field-label {
+  font-size: 12px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.mods-field {
+  box-sizing: border-box;
+  height: 32px;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  background: var(--field);
+  color: var(--ink);
+  appearance: none;
+}
+
+select.mods-field {
+  padding-right: var(--space-6);
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-2) 50%),
+    linear-gradient(135deg, var(--ink-2) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 10px) 50%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+
+/* A row a mod drew in the engine's place: the engine's own is hidden. */
+.mods-drawn > :not(.mods-site) {
+  display: none;
+}
+
+.mods-site {
+  padding: var(--space-1) 0;
+}
+
+.mods-card .mods-state {
+  color: var(--ink-2);
+}
+
+.mods-card .mods-state.is-failed {
+  color: var(--danger);
+}
+
+.mods-card .settings-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* A notice card a mod drew takes the drawing's own font and colours: the
+   card's accent fill and monospace white ink (`transcript.css`'s
+   `.notification-card`) would sit under text the mod coloured for the
+   transcript's own background. It stays a card of the same size (its
+   padding kept, so the row does not move when drawn or closed) on the
+   surface fill. */
+.notification-card.mods-drawn {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  white-space: normal;
+}
+
+/* The card's own padding holds the drawing: a site's row padding would
+   make the card taller than the line it replaced. */
+.notification-card.mods-drawn > .mods-site {
+  padding: 0;
+}
+
+/* A Markdown pane's code block at the transcript's own size. */
+.mods-markdown .code-block {
+  font-size: 15px;
+}

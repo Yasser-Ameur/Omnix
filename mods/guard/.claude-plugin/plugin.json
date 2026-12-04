@@ -1,0 +1,5 @@
+{
+  "name": "guard",
+  "version": "0.1.0",
+  "description": "Refuses a recursive forced removal in Bash, failing closed, and notes every PreToolUse"
+}

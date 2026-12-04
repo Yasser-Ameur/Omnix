@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  # The repository builds on its own: no other checkout and no secret, so a
+  # fork's pull request runs every job too.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ALSA headers for the microphone crate
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev pkg-config
+      # rustup reads rust-toolchain.toml: the pinned channel and its components.
+      - run: rustup toolchain install
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo test --workspace --locked
+      # The plugin host's tests, on the example plugin the product leaves out.
+      - run: cargo clippy -p omnix-app --all-targets --features hello --locked -- -D warnings
+      - run: cargo test -p omnix-app --features hello --locked --test plugins
+      - run: cargo test -p omnix-app --features hello --locked --test mods
+
+  # The desktop page tests (the plugin host and the diff view), plain node
+  # with no dependencies.
+  desktop-plugins:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: apps/omnix-desktop
+        run: node dev/plugins_test.mjs && node dev/plugin_slots_test.mjs && node dev/diff_test.mjs
+
+  # The Tauri client is excluded from the workspace and gates on its own.
+  # Its build checks that the sidecar `bundle.externalBin` names exists, so
+  # a built `omnix` binary is placed there first, as omnix-release.yml does.
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      # rustup reads rust-toolchain.toml: the pinned channel and its components.
+      - run: rustup toolchain install
+      - run: cargo build -p omnix-app --locked
+      - name: place the built omnix binary as the Tauri sidecar
+        shell: bash
+        run: |
+          mkdir -p apps/omnix-desktop/binaries
+          cp target/debug/omnix.exe apps/omnix-desktop/binaries/omnix-x86_64-pc-windows-msvc.exe
+      - run: cargo fmt --manifest-path apps/omnix-desktop/Cargo.toml --check
+      - run: cargo clippy --manifest-path apps/omnix-desktop/Cargo.toml --all-targets --locked -- -D warnings
+      - run: cargo test --manifest-path apps/omnix-desktop/Cargo.toml --locked
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit
+      # The desktop app is its own workspace with its own lockfile.
+      - run: cargo audit --file apps/omnix-desktop/Cargo.lock

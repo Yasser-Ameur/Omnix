@@ -1,0 +1,134 @@
+/* Title bar (Codex, spec section 1): sidebar toggle, back/forward, then the
+   menu words. 40px tall (--titlebar-h), OS window controls are the shell's
+   own chrome so nothing here draws minimize/maximize/close. */
+
+#titlebar {
+  height: var(--titlebar-h);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--line);
+  /* Chrome, the same darker-than-main tone the sidebar uses. */
+  background: var(--chrome);
+  -webkit-app-region: drag;
+}
+
+#titlebar button {
+  -webkit-app-region: no-drag;
+  border: none;
+  background: none;
+  border-radius: var(--radius);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+
+#titlebar button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+#titlebar button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+#titlebar .titlebar-menu {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+}
+
+#titlebar .titlebar-menu button {
+  width: auto;
+  padding: 0 var(--space-2);
+  font-size: 13px;
+}
+
+/* The dropdown anchors under this wrapper, not the whole `.titlebar-menu`
+   strip: a button cannot contain other interactive elements, so the
+   dropdown is a sibling of the button inside this positioned wrapper
+   instead of a child of the button itself. */
+.titlebar-menu-item {
+  position: relative;
+}
+
+#titlebar .titlebar-menu button[aria-expanded="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* File/Edit/View/Help open a real
+   dropdown. */
+.titlebar-dropdown {
+  -webkit-app-region: no-drag;
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  min-width: 200px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-overlay, var(--radius));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  padding: var(--space-1);
+  z-index: 60;
+}
+
+@media (prefers-color-scheme: light) {
+  .titlebar-dropdown {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.titlebar-dropdown-row {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.titlebar-dropdown-row:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.titlebar-dropdown-row:disabled {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+#titlebar .titlebar-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: var(--space-1) 0;
+  background: var(--line);
+}
+
+/* The rail mark, the window's own (DESIGN.md "Motif and mark"), in the left
+   corner before the toggle; a 28 px box like the buttons beside it, in ink. */
+#titlebar .titlebar-mark {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  flex: 0 0 auto;
+}
+
+/* A row with a key shows it at its end. */
+.titlebar-dropdown-row[aria-keyshortcuts] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}

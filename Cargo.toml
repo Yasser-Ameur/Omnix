@@ -1,0 +1,66 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/omnix",
+    "apps/omnix",
+    "plugins/hello",
+]
+# The Tauri client is its own workspace: it needs a system webview to build,
+# which a plain Linux CI runner or container lacks, so it is checked natively
+# and in the Windows CI job (docs/omnix-desktop.md).
+exclude = ["apps/omnix-desktop"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+repository = "https://github.com/Yasser-Ameur/Omnix"
+
+[workspace.dependencies]
+# Features off here: `apps/omnix` turns on `mic` and `mods` through its own
+# features, so `--no-default-features` builds the host without either.
+omnix = { path = "crates/omnix", default-features = false }
+anyhow = "1.0.104"
+chrono = { version = "0.4.45", features = ["serde"] }
+clap = { version = "4.6.7", features = ["derive"] }
+dirs = "7.0.0"
+jsonschema = { version = "0.56.0", default-features = false }
+keyring = "4.2.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+sha2 = "0.11.0"
+tempfile = "3.27.0"
+tokio = { version = "1.53.1", features = ["full"] }
+toml = "1.1.6"
+tracing = "0.1.44"
+reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "rustls", "json"] }
+httpmock = "0.8.3"
+# The remote control (`apps/omnix/src/remote.rs`): the phone listener's
+# TLS. `rustls` and `tokio-rustls` were already in the lock through
+# reqwest; `rcgen` makes the self signed certificate once. All three on the
+# aws-lc-rs provider reqwest's rustls already builds, so no second crypto
+# backend joins the tree.
+rustls = { version = "0.23.45", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+tokio-rustls = { version = "0.26.5", default-features = false, features = ["aws_lc_rs", "tls12"] }
+rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs", "pem"] }
+ratatui = "0.30"
+crossterm = "0.29"
+# Windows-only computer use backend (`docs/omnix.md` 4.16): screen capture
+# and mouse/keyboard input, pinned here and consumed under
+# `[target.'cfg(windows)'.dependencies]` in `crates/omnix/Cargo.toml` so a
+# Linux build never has to build either.
+xcap = "0.9.8"
+enigo = "0.6.1"
+
+# The desktop install's target is under 20 MB (docs/omnix.md 1b), and this
+# workspace builds the `omnix` sidecar the installer carries, so release
+# builds trade compile time for size. The desktop's own Cargo.toml repeats
+# it. omnix-release.yml measures the Windows installer and the app with its
+# sidecar against 20 MB and only warns, since no installer has been built
+# and measured yet.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+opt-level = "z"

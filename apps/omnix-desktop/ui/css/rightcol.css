@@ -1,0 +1,700 @@
+/* Right column (Claude, spec section 6): stacked
+   Background tasks, Browser (with its own collapsible Servers section),
+   Terminal and Diff panels, each a separate floating bordered card with a
+   gap between them, rather than one flush surface with hairline
+   dividers. Hidden entirely until #shell carries .rightcol-open (base.css's
+   grid track / overlay). */
+
+#rightcol {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  min-height: 0;
+  min-width: 0;
+  border-left: 1px solid var(--line);
+  background: var(--ground);
+  overflow-y: auto;
+}
+
+#shell.rightcol-open #rightcol {
+  display: flex;
+}
+
+.rightcol-panel {
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  flex: 0 0 auto;
+  overflow: hidden;
+}
+
+/* The Browser panel fills the column's
+   remaining height, so its viewport below can grow with it instead of
+   sitting at a fixed 220px regardless of the window's own height; the
+   Servers list, which would share this panel and squeeze that viewport,
+   lives in its own collapsed-by-default section at the bottom
+   (`.servers-section`). */
+/* It shrinks for a panel opened below it, but never past its header and
+   one row of controls; past that the column scrolls instead. */
+.panel-fill {
+  flex: 1 1 auto;
+  min-height: 96px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The Browser keeps its tabs, address bar and a strip of view
+   however many panels share the column, as the Terminal keeps its 220px;
+   past that the column scrolls. */
+.browser-panel {
+  min-height: 190px;
+}
+
+.panel-fill .panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--panel-line);
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.panel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.panel-body {
+  /* 12px above the body, 16px at its sides and below. */
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+/* When a plugin pane joins the stack, this panel gives up height
+   first, down to its header and a couple of rows, so every panel fits the
+   column and only panel bodies scroll. */
+.bg-panel {
+  flex: 0 1 auto;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* This panel's own list of running cards never grows the whole
+   floating card without bound; it scrolls internally past a reasonable
+   height instead, unless the panel's own expand control asked for the
+   opposite. */
+.bg-panel .panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+/* Every panel's own expand control (terminal.js's `.term-expanded`
+   already does this for the terminal pane; this is the same idea for the
+   three panels built through the `panel()` helper). */
+.rightcol-panel.panel-expanded {
+  flex: 1 1 100%;
+}
+
+.bg-panel.panel-expanded .panel-body {
+  max-height: none;
+}
+
+.bg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bg-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 27px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.bg-done-list {
+  margin-top: 2px;
+}
+
+.bg-done-list[hidden] {
+  display: none;
+}
+
+.bg-row:hover {
+  background: var(--surface-2);
+}
+
+.bg-row .state-glyph.state-awaiting {
+  color: var(--wait);
+}
+
+.bg-row .state-glyph.state-running {
+  color: var(--run);
+}
+
+.bg-row .title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg-done-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.bg-done-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+}
+
+.bg-done-row:hover {
+  color: var(--ink);
+}
+
+/* Background task cards (docs/omnix.md 4.16): kind,
+   title, elapsed, model, tokens, tool uses, activity and a transcript link,
+   not a plain one line row. */
+.bg-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  margin-bottom: var(--space-2);
+}
+
+.bg-card-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* `--ink`, not `--ink-2`: `--ink-2` on this card's own `--surface-2`
+   background measures 4.17:1 in light theme (WCAG relative luminance),
+   under the 4.5:1 floor; `--ink` on the same pair clears it by a wide
+   margin in both themes. */
+.bg-card-kind {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+}
+
+.bg-card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A command card's title: mono, wrapped in full instead of
+   truncated, since a shell command is read, not skimmed. */
+.bg-card-command {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: normal;
+  word-break: break-word;
+  text-overflow: clip;
+}
+
+/* The stop square: a small filled glyph at the row's end, danger
+   coloured so it reads as a destructive control the way the approval card's
+   deny option does. */
+.bg-card-stop {
+  flex: 0 0 auto;
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  padding: 2px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.bg-card-stop:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.bg-card-stop:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.bg-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ink);
+  flex-wrap: wrap;
+}
+
+.bg-card-activity {
+  font-size: 12px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg-card-link {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  /* --info on --surface-2 measures 4.40:1 in
+     light, under the 4.5 floor; lifted to --ink, which clears both themes. */
+  color: var(--ink);
+  font-size: 12px;
+  padding: 2px 0 0;
+  cursor: pointer;
+}
+
+.bg-card-link:hover {
+  text-decoration: underline;
+}
+
+.tab-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0 var(--space-2);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--space-2);
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 auto;
+  max-width: 160px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  /* --ink-2 on --surface-2 measures 4.16:1
+     in light, under the 4.5 floor; lifted to --ink. */
+  color: var(--ink);
+  background: var(--surface-2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+
+/* The inactive tab's label is --ink too (both equally readable), so the active
+   tab is told apart by background instead of by being the only readable one. */
+.tab.active {
+  background: var(--surface);
+}
+
+.tab-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-close {
+  flex: 0 0 auto;
+}
+
+.server-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: var(--space-2);
+}
+
+.server-url-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--field);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 3px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.server-url-field:focus {
+  outline: none;
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.server-url-field.invalid {
+  border-color: var(--danger);
+}
+
+/* The browser pane's own rectangle: empty in the app, where the
+   real Tauri child webview is layered on top of it natively and reads this
+   element's rect through `browser_layout`; an iframe fills it in dev mode. */
+.browser-viewport {
+  /* Sharing the panel with an always open Servers list squeezed it to
+     327x304, so that list is its own collapsed-by-default
+     section (`.servers-section`) and this grows to fill the panel
+     (`.panel-fill`) uncontested. */
+  flex: 1 1 auto;
+  min-height: 160px;
+  border-radius: var(--radius);
+  background: var(--field);
+  margin-bottom: var(--space-2);
+  overflow: hidden;
+}
+
+/* The Servers list, collapsed by default so it never competes with the
+   viewport above for height; its own row opens it, same disclosure pattern
+   as the sidebar's "Show N more". */
+.servers-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  padding: var(--space-1) var(--space-1);
+  font-size: 12px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.servers-toggle:hover {
+  color: var(--ink);
+}
+
+.servers-toggle svg {
+  transition: transform var(--duration-state) var(--curve);
+}
+
+.servers-toggle.open svg {
+  transform: rotate(90deg);
+}
+
+.servers-section {
+  flex: 0 0 auto;
+  max-height: 30vh;
+  overflow-y: auto;
+}
+
+.servers-section[hidden] {
+  display: none;
+}
+
+.browser-frame {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.server-status {
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.server-status.starting {
+  background: var(--wait);
+}
+
+.server-status.running {
+  background: var(--ok);
+}
+
+.server-status.error {
+  background: var(--danger);
+}
+
+.server-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.server-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  /* A 42px row, as the Claude desktop app draws a server row. */
+  height: 42px;
+  padding: 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  border-radius: var(--radius);
+}
+
+.server-row:hover {
+  background: var(--surface-2);
+}
+
+.server-name {
+  flex: 1 1 auto;
+  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-port {
+  color: var(--ink-2);
+}
+
+.server-play {
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  padding: 0;
+}
+
+.server-error {
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--danger);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.server-log {
+  border: none;
+  background: none;
+  color: var(--info);
+  font-size: 12px;
+  padding: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.server-play:disabled {
+  cursor: not-allowed;
+  color: var(--ink-3);
+}
+
+.server-see-all {
+  border: none;
+  background: none;
+  color: var(--info);
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  padding: var(--space-1) 0;
+}
+
+.server-empty {
+  /* --ink-3 fails 4.5:1 on --surface (2.51
+     dark / 2.14 light); this is a live empty-state message. */
+  color: var(--ink-2);
+  font-size: 12px;
+  text-align: center;
+  margin: var(--space-3) 0 0;
+}
+
+/* The diff pane (spec section 6's fourth panel) reuses the file list and
+   diff render diff-pane.js already builds. It is a `.rightcol-panel`
+   (rightcol.js), so its border/background/radius come from that shared
+   rule; this only adds its own flex sizing and the parts of its markup
+   `.rightcol-panel`'s own `.panel-header`/`.panel-title` don't reach because
+   diff-pane.js still selects by the older `.pane-*` names. */
+/* Opened, it keeps room for its file list and a few diff rows however
+   many panels sit above it. */
+#diff-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 240px;
+}
+
+#diff-pane[hidden] {
+  display: none;
+}
+
+#diff-pane .pane-header {
+  flex: 0 0 auto;
+}
+
+#diff-pane .pane-close {
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 var(--space-1);
+  cursor: pointer;
+}
+
+#diff-pane .pane-close:hover {
+  color: var(--ink);
+}
+
+#diff-pane .pane-file-list {
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--line);
+  overflow-y: auto;
+  flex: 0 0 auto;
+  /* Never fewer than three whole rows (29px each) before it scrolls. */
+  max-height: max(40%, calc(3 * 29px + 2 * var(--space-1)));
+}
+
+#diff-pane .pane-file-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 21px;
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* `--surface-2` under the counts measured 4.14/4.29 in light theme
+   (below the 4.5:1 floor); `--field` holds the same dark value but is white
+   in light theme, where both counts clear it. */
+#diff-pane .pane-file-row:hover {
+  background: var(--field);
+}
+
+#diff-pane .pane-file-row[aria-current="true"] {
+  background: var(--field);
+}
+
+/* A path reads as the files changed card's rows do: plain sans text. */
+#diff-pane .pane-file-row .path-chip {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+#diff-pane .pane-file-counts {
+  flex: 0 0 auto;
+}
+
+#diff-pane .pane-file-row .count-added {
+  color: var(--diff-count-add);
+}
+
+#diff-pane .pane-file-row .count-removed {
+  color: var(--diff-count-del);
+}
+
+#diff-pane .pane-file-row .file-row-kind {
+  color: var(--ink-2);
+}
+
+/* The selected file's name heads its diff. */
+#diff-pane .pane-diff-title {
+  flex: 0 0 auto;
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--field);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#diff-pane .pane-diff {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  background: var(--field);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: var(--space-2);
+}
+
+/* Three lines of context per hunk, a two
+   column line number gutter (old, new), built by `diff-pane.js`'s
+   `diffHunks` from `diff.js`'s `hunksFromDiffText`. `--ink-2` on `--field`
+   is the same pair `tokens.css` already measures at 4.89/4.5.10 for the
+   composer field, reused here for the gutter and context text. */
+#diff-pane .diff-row {
+  display: flex;
+  gap: var(--space-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#diff-pane .diff-gutter {
+  flex: 0 0 34px;
+  text-align: right;
+  color: var(--ink-2);
+  user-select: none;
+}
+
+#diff-pane .diff-text {
+  flex: 1 1 auto;
+  color: var(--ink-2);
+}
+
+#diff-pane .diff-row.is-add .diff-text {
+  color: var(--diff-count-add);
+}
+
+#diff-pane .diff-row.is-del .diff-text {
+  color: var(--diff-count-del);
+}
+
+#diff-pane .diff-hunk-header {
+  color: var(--ink-2);
+  margin: var(--space-2) 0 var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px dashed var(--line);
+}

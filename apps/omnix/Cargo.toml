@@ -1,0 +1,102 @@
+[package]
+name = "omnix-app"
+description = "The omnix command line: setup, one shot runs, the loopback session server and the terminal client, with your own API keys or local models"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# The app is a library with a thin binary: a plugin's own repository
+# depends on this package and builds its own `omnix` by calling
+# `omnix_app::run_with_plugins` with its plugin (docs/omnix.md 4.17).
+[lib]
+path = "src/lib.rs"
+doctest = false
+
+[[bin]]
+name = "omnix"
+path = "src/main.rs"
+
+# The plugin host's end to end tests drive the `hello` example, which the
+# product build leaves out: `cargo test -p omnix-app --features hello`.
+[[test]]
+name = "plugins"
+required-features = ["hello"]
+
+[features]
+# Mirrors `omnix`'s own `mic` feature (docs/omnix.md 4.13): on by default on
+# every platform; turn it off on a Linux machine without the ALSA headers
+# `cpal` needs.
+default = ["mic", "mods"]
+mic = ["omnix/mic"]
+# Mods (docs/omnix.md 4.18): `--mod-dir`, `omnix mods`, the server's mod
+# routes and frames. The library carries the runtime behind its own `mods`.
+mods = ["omnix/mods"]
+# Plugins (docs/omnix.md 4.17): this repository's binary carries none
+# by default. `hello`, the example and the tests' fixture, is passed by
+# `src/main.rs` when its feature is on, so the default binary offers no
+# `hello_echo` tool. A plugin in its own repository builds
+# its own `omnix` over this package's library.
+hello = ["dep:omnix-plugin-hello"]
+
+[dependencies]
+omnix.workspace = true
+# The example plugin, laid out as its own repository would be.
+omnix-plugin-hello = { path = "../../plugins/hello", optional = true }
+anyhow.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+dirs.workspace = true
+keyring.workspace = true
+# `omnix serve` (docs/omnix.md 4.10) needs an async runtime.
+tokio.workspace = true
+getrandom = "0.3.4"
+# `omnix mcp` (docs/omnix.md 4.16): the stdio server's own
+# loopback calls back to `omnix serve`'s two bridge routes. Blocking, the
+# same feature `crates/omnix` already builds `reqwest` with, since this
+# process's whole job here is reading one stdin line, then blocking on one
+# HTTP round trip, in a loop, with no concurrent work an async client would
+# earn its keep for.
+reqwest = { workspace = true, features = ["blocking"] }
+chrono.workspace = true
+jsonschema.workspace = true
+ratatui.workspace = true
+crossterm.workspace = true
+# The browser tool set's screenshot op (docs/omnix.md 4.16): the one place
+# this app decodes and re-encodes image bytes, to downscale a screenshot to
+# the model's image limit. Not a workspace dependency: the `omnix` library
+# itself takes none for this, only this app's own sidecar backend
+# (`src/browser_sidecar.rs`) needs it. MIT.
+image = { version = "0.25", default-features = false, features = ["png"] }
+# The terminal pane (docs/omnix.md 4.12, Terminal pane): a real pty
+# per session, ConPTY on Windows and a real pty plus `setsid` on Unix. The standard, widely used crate for this (wezterm's own
+# pty backend), no build script.
+portable-pty = "0.9"
+# The phone listener (docs/omnix.md 4.10 "Remote"):
+# TLS from a self signed certificate made once under `~/.omnix/remote/`, and
+# the sha256 of its certificate and of each phone token.
+rustls.workspace = true
+tokio-rustls.workspace = true
+rcgen.workspace = true
+sha2.workspace = true
+# The phone's page is embedded gzipped (`build.rs`) and
+# inflated here for a client that does not take gzip. Already in the lock
+# through `image`'s png encoder.
+flate2 = "1.1.10"
+
+[build-dependencies]
+flate2 = "1.1.10"
+
+[target.'cfg(unix)'.dev-dependencies]
+# The terminal tests' liveness probe (`src/terminal.rs`'s `process_alive`):
+# signal 0 to a pid, to check that a closed terminal's tree is gone.
+libc = "0.2"
+
+[dev-dependencies]
+# Its test binaries, `omnix serve` among them, honour
+# `OMNIX_TRUST_ALL`; a product build never does.
+omnix = { workspace = true, features = ["testkit"] }
+httpmock.workspace = true
+tempfile.workspace = true

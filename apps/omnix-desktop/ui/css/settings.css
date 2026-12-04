@@ -1,0 +1,604 @@
+/* Settings (Codex page shape, spec section 7): a full window over #app,
+   left column of sections, right content column. */
+
+#settings-page {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  background: var(--ground);
+}
+
+#settings-page[hidden] {
+  display: none;
+}
+
+.settings-left {
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+  padding: var(--space-3);
+  overflow-y: auto;
+}
+
+.back-to-app {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  font-size: 13px;
+  padding: var(--space-2) 0;
+  cursor: pointer;
+}
+
+.back-to-app:hover {
+  color: var(--ink);
+}
+
+.settings-search {
+  width: 100%;
+  border: 1px solid var(--line-strong-2);
+  background: var(--field);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  font: inherit;
+  margin-bottom: var(--space-3);
+}
+
+.settings-group-label {
+  font-size: 12px;
+  /* --ink-3 fails 4.5:1 on --surface in both
+     themes (2.51 / 2.14); --ink-2 clears it. */
+  color: var(--ink-2);
+  padding: var(--space-2) var(--space-2) var(--space-1);
+}
+
+.settings-nav-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.settings-nav-row:hover {
+  background: var(--surface-2);
+}
+
+.settings-nav-row[aria-current="true"] {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.settings-content {
+  padding: var(--space-6) var(--space-8);
+  overflow-y: auto;
+}
+
+.settings-content h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 var(--space-4);
+}
+
+/* A card of the Settings panes: a provider, a
+   settings file, a hook level. The plugin cards' shape (plugins.css). */
+.settings-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  max-width: 640px;
+}
+
+.settings-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.settings-card-title {
+  font-weight: 600;
+  font-size: 14px;
+  min-width: 0;
+}
+
+.settings-card-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.settings-card-sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.settings-card .settings-display-row:last-of-type {
+  border-bottom: none;
+}
+
+.settings-subhead {
+  font-size: 14px;
+  font-weight: 600;
+  margin: var(--space-6) 0 var(--space-2);
+}
+
+.settings-note {
+  max-width: 640px;
+  margin: var(--space-2) 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.settings-note:empty {
+  display: none;
+}
+
+.settings-note.is-error {
+  color: var(--danger);
+}
+
+/* A fix line, in the transcript's fix ink (`.line.notice.is-fix`). */
+.settings-note.is-fix {
+  color: var(--ink);
+}
+
+/* A text, URL or password field: the search field's own edge and ground. */
+.settings-field {
+  min-width: 0;
+  flex: 1 1 200px;
+  max-width: 320px;
+  border: 1px solid var(--line-strong-2);
+  background: var(--field);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-2);
+  height: 32px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.settings-key {
+  font-family: var(--font-mono);
+  max-width: 200px;
+}
+
+.settings-actions,
+.settings-key-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  max-width: 640px;
+}
+
+.settings-control-row .dialog-button,
+.settings-display-row .dialog-button {
+  flex: none;
+}
+
+.dialog-button[aria-busy="true"] {
+  cursor: progress;
+}
+
+.settings-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* A sign in URL is long and unbroken. */
+.settings-login-url {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.settings-control-row > span:first-child,
+.settings-display-row > .row-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.settings-display-row > .row-value {
+  text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.settings-table {
+  width: 100%;
+  max-width: 640px;
+  margin-top: var(--space-4);
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.settings-table th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.settings-table td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.settings-table td:nth-child(n + 3),
+.settings-table th:nth-child(n + 3) {
+  text-align: right;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.settings-docs {
+  max-width: 720px;
+}
+
+/* A real `<input type="checkbox">` restyled in place as a token
+   coloured switch (`:checked` drives the state): the 36x20 pill with a
+   16px knob the Claude Code and Codex desktop apps use, accent when on. The one switch of the settings pane: the permission cards' and
+   the plugin cards' (`plugins.css`) both wear it. The duration token is 0
+   under reduced motion. */
+.settings-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--line-strong);
+  position: relative;
+  cursor: pointer;
+}
+
+.settings-switch:disabled {
+  cursor: not-allowed;
+}
+
+.settings-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  transition: transform var(--duration-state) var(--curve);
+}
+
+.settings-switch:checked {
+  background: var(--accent);
+}
+
+.settings-switch:checked::before {
+  transform: translateX(16px);
+  background: var(--accent-ink);
+}
+
+.settings-display-row,
+.settings-control-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  max-width: 640px;
+}
+
+.row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.row-value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.settings-dropdown {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segmented button {
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  padding: var(--space-1) var(--space-3);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.routes-list {
+  max-width: 640px;
+}
+
+/* The theme control's three icon buttons,
+   the same shape as `.segmented` but each option is an icon, not a word. */
+.theme-buttons {
+  display: inline-flex;
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.theme-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.theme-button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.settings-select {
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-2);
+}
+
+.settings-row-end {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.settings-control-row + .settings-card,
+.settings-display-row + .settings-card,
+.settings-note + .settings-card {
+  margin-top: var(--space-3);
+}
+
+/* About opens with the rail mark and the name, the version and the commit
+   under it, in ink with the two facts in ink-2. */
+.about-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.about-head .rail-mark {
+  color: var(--ink);
+  margin-bottom: var(--space-2);
+}
+
+.about-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.about-line {
+  font-size: 13px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* General's default mode: the chip's five modes, the
+   session's own marked, read only. */
+.settings-modes {
+  max-width: 640px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 6px;
+}
+
+.settings-mode.is-current {
+  background: var(--surface-2);
+}
+
+.settings-mode-label {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.settings-mode.is-current .settings-mode-label {
+  font-weight: 600;
+}
+
+.settings-mode-desc {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+/* Settings > Remote (`settings-remote.js`). The
+   fingerprint is an identifier read off byte by byte, so it is mono, as a
+   command is; every other line is sans. */
+.remote-warning {
+  color: var(--ink);
+}
+
+.remote-pane .settings-display-row > .row-label {
+  flex: none;
+}
+
+/* A fingerprint breaks only between four byte groups (`pair.js`'s
+   `grouped`), never inside one. */
+.remote-pane .settings-display-row > .remote-fingerprint {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: normal;
+  text-align: left;
+}
+
+.remote-card .settings-display-row:last-child {
+  border-bottom: none;
+}
+
+.remote-warning code {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+
+.remote-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+  max-width: 640px;
+}
+
+.remote-qr {
+  flex: none;
+  width: 232px;
+  height: 232px;
+  padding: var(--space-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--qr-paper);
+}
+
+.remote-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.remote-code-side {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.remote-code-title,
+.remote-confirm-title {
+  margin: 0 0 var(--space-1);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.remote-code-timer {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--ink);
+}
+
+.remote-confirm {
+  margin-top: var(--space-4);
+  border-color: var(--wait);
+}
+
+.remote-approve {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+
+.remote-confirm .remote-pair {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.remote-confirm .remote-pair:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(1.1);
+}
+
+/* The devices table is words, not numbers: the settings table's mono,
+   right aligned columns stay with the usage table. */
+.remote-devices td:nth-child(n + 3),
+.remote-devices th:nth-child(n + 3) {
+  text-align: left;
+  font-family: var(--font-sans);
+}
+
+.remote-devices td:last-child {
+  text-align: right;
+}
+
+.remote-revoke-all {
+  margin-top: var(--space-3);
+}
+/* Settings > MCP servers. A server's scope is a badge in
+   the user file chip's pair (--ink on --surface-2), its transport the
+   card's muted sub line. */
+.mcp-scope {
+  padding: 0 6px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.mcp-server-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.mcp-transport {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* A state is words, not code: sans, unlike a path's row value. */
+.mcp-state .row-value {
+  font-family: var(--font-sans);
+}

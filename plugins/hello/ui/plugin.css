@@ -1,0 +1,56 @@
+/* Hello's own rules, loaded by the desktop's plugin host. Every colour is
+   one of the app's tokens, so the bundle follows both themes. */
+
+.hello-echoed {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.hello-settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hello-settings label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.hello-settings input {
+  border: 1px solid var(--line-strong-2);
+  background: var(--field);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  font: inherit;
+}
+
+.hello-settings button {
+  align-self: flex-start;
+}
+
+.hello-settings .hello-preview {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+/* The greeting in its sidebar section and its pane reads as content, in
+   --ink under the section's --ink-2 title; the count under it is --ink-2. */
+.hello-line,
+.hello-count {
+  margin: 0;
+  font-size: 13px;
+}
+
+.hello-line {
+  color: var(--ink);
+}
+
+.hello-count {
+  color: var(--ink-2);
+}

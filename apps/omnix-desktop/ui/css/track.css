@@ -1,0 +1,406 @@
+/* The new session form, the header's Apply to
+   <base>, the sidebar's branch glyph, a child card's branch and answer, the
+   goal bar and loops strip above the composer, a goal or loop turn's label,
+   and the best of N line and compare card. Colours are tokens only; every
+   text pair was measured in both themes: on
+   --surface-2 only --ink clears 4.5:1 in light, so the card lines use it. */
+
+/* The new session form (`new-session.js`), on the confirm dialog's card. */
+.new-session-dialog {
+  gap: var(--space-2);
+}
+
+.new-session-folder {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.new-session-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.new-session-field input {
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+}
+
+.new-session-field input:focus-visible,
+.new-session-switch input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.new-session-switch {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-2);
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.new-session-switch[hidden] {
+  display: none;
+}
+
+.new-session-switch input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.new-session-hint {
+  grid-column: 2;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.dialog-button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.dialog-button.primary:hover:not(:disabled) {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+
+/* The delete dialog's Discard its worktree and branch. */
+.confirm-dialog-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.confirm-dialog-check[hidden] {
+  display: none;
+}
+
+/* Apply to <base>: the header's, a child card's and a compare row's. */
+.apply-wrap[hidden] {
+  display: none;
+}
+
+.apply-button {
+  height: 26px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.apply-button:hover:not([aria-disabled="true"]) {
+  background: var(--field);
+}
+
+.apply-button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.apply-button.is-applied::before {
+  content: "\2713\00a0" / "";
+  color: var(--ink);
+}
+
+.apply-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* The sidebar's branch glyph on a worktree session's row. */
+.worktree-glyph {
+  flex: 0 0 auto;
+  margin-left: var(--space-1);
+  font-size: 12px;
+  color: inherit;
+}
+
+/* A child card's branch, its Apply and its answer's state. */
+.bg-card-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: 2px;
+}
+
+.bg-card-branch {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.bg-card-answer {
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.bg-card-answer.is-error::before {
+  content: "\25cf\00a0" / "";
+  color: var(--danger);
+}
+
+.bg-card-apply {
+  height: 22px;
+}
+
+/* The goal bar and the loops strip above the composer's field. */
+.track-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-2);
+}
+
+.track-bars[hidden] {
+  display: none;
+}
+
+.goal-bar,
+.loop-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--line-card);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.goal-label,
+.loop-label {
+  flex: 0 0 auto;
+  font-weight: 600;
+}
+
+.goal-text,
+.loop-prompt {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal-round,
+.loop-when {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.goal-stop,
+.loop-stop {
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.goal-stop:hover,
+.loop-stop:hover {
+  background: var(--field);
+}
+
+.goal-stop:focus-visible,
+.loop-stop:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.loop-strip.is-ended {
+  color: var(--ink-2);
+}
+
+.loop-strip.is-ended .loop-label {
+  font-weight: 400;
+}
+
+.goal-ended {
+  padding: 0 var(--space-2);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.goal-ended.is-quiet {
+  color: var(--ink-2);
+}
+
+/* A goal or loop turn's quiet label above its message. */
+.turn-label {
+  font-size: 12px;
+  color: var(--ink-2);
+  margin-bottom: 2px;
+}
+
+/* The best of N line and its compare card. */
+.compare-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line-card);
+  border-radius: var(--radius-bubble, var(--radius));
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.compare-head {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.compare-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "top apply"
+    "facts apply"
+    "files files"
+    "summary summary";
+  column-gap: var(--space-3);
+  row-gap: 2px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.compare-row:first-child {
+  border-top: none;
+}
+
+.compare-row-top {
+  grid-area: top;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.compare-model {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.compare-model:hover {
+  text-decoration: underline;
+}
+
+.compare-model:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.compare-branch {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.compare-facts {
+  grid-area: facts;
+  display: flex;
+  gap: var(--space-2);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.compare-add {
+  color: var(--diff-count-add);
+}
+
+.compare-del {
+  color: var(--diff-count-del);
+}
+
+.compare-files {
+  grid-area: files;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.compare-file-names {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.compare-more {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.compare-more:hover {
+  color: var(--ink);
+}
+
+.compare-more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.compare-summary {
+  grid-area: summary;
+  font-size: 13px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.compare-row > .apply-wrap {
+  grid-area: apply;
+  align-self: center;
+}

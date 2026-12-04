@@ -1,0 +1,18 @@
+{
+  "//": "Stands alone with noEmit. `claude-code` resolves to the declarations in .claude-plugin/types, which a load (`omnix serve`, `omnix run`) or `omnix mods validate <mod>` writes: run one first, or a fresh clone's `tsc -p` fails to find the module (docs/omnix.md 4.18).",
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023"],
+    "types": [],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "jsx": "react",
+    "jsxFactory": "h",
+    "jsxFragmentFactory": "h.Fragment",
+    "skipLibCheck": true
+  },
+  "include": [".claude-plugin/types/**/*.d.ts", "hooks", "types", "tests"]
+}

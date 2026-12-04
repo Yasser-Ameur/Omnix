@@ -1,0 +1,6 @@
+target/
+# Copied at build time from assets/pet/strips (build.rs); the repo keeps one
+# copy of the art there, not two.
+ui/pet/
+# Proof images the dev/shoot_*.py scripts write; never committed.
+dev/screenshots/

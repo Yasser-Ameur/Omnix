@@ -1,0 +1,90 @@
+[package]
+name = "omnix"
+description = "The Omnix agent loop: one message model over the Claude Messages API, the OpenAI Responses API and Chat Completions servers, with tools, a capability router, a price table and a run log"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+# On by default on every platform; `omnix doctor`'s dictation rows describe
+# it. Turn it off on a Linux machine without the ALSA headers `cpal`
+# needs to build (`docs/omnix.md` 4.13).
+default = ["mic", "mods"]
+mic = ["dep:cpal"]
+# Mods (`docs/omnix.md` 4.18, ADR-49): Claude Code's function hook modules
+# run on an embedded QuickJS, their TypeScript and JSX transpiled in process
+# by oxc. `--no-default-features` leaves both crates out.
+mods = [
+    "dep:rquickjs",
+    "dep:oxc_allocator",
+    "dep:oxc_ast",
+    "dep:oxc_codegen",
+    "dep:oxc_parser",
+    "dep:oxc_semantic",
+    "dep:oxc_span",
+    "dep:oxc_transformer",
+]
+# Test only switches: `conventions::hooks::trust_all` reads
+# `OMNIX_TRUST_ALL` only with this on. `apps/omnix` turns it on through its
+# dev-dependency alone, so no product build ever honours it.
+testkit = []
+
+[dependencies]
+reqwest = { workspace = true, features = ["multipart"] }
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+# Already in Cargo.lock transitively (pulled in by another workspace
+# dependency); `grep_files`'s `regex: true` path uses it directly rather than
+# hand-rolling a matcher, per docs/omnix.md 4.5.
+regex = "1"
+toml.workspace = true
+# A dependency for dictation (docs/omnix.md 4.13): cross platform
+# microphone capture behind the `mic` feature. Apache-2.0 OR MIT.
+cpal = { version = "0.16", optional = true }
+# A workspace dependency; `dictation`
+# uses it to verify the whisper sidecar and model it downloads byte for
+# byte before either ever runs.
+sha2.workspace = true
+# Mods (`docs/omnix.md` 4.18): QuickJS through `rquickjs`, its
+# bundled QuickJS NG built by the crate's own build script (small, embeddable,
+# an interrupt handler for the per dispatch budget, a memory limit and a
+# module loader); oxc turns a mod's `.ts`/`.tsx` into an ES module in process
+# (the fastest Rust TypeScript to JavaScript path, no bundler, no Node).
+# MIT, all of them.
+rquickjs = { version = "0.14", features = ["full"], optional = true }
+oxc_allocator = { version = "0.153", optional = true }
+# The syntax tree `omnix mods validate` reads a module's hooks, calls and
+# state references off (already in the tree through the others).
+oxc_ast = { version = "0.153", optional = true }
+oxc_codegen = { version = "0.153", optional = true }
+oxc_parser = { version = "0.153", optional = true }
+oxc_semantic = { version = "0.153", optional = true }
+oxc_span = { version = "0.153", optional = true }
+oxc_transformer = { version = "0.153", optional = true }
+
+[dev-dependencies]
+httpmock.workspace = true
+tempfile.workspace = true
+
+# Windows-only computer use backend (`docs/omnix.md` 4.16,
+# `src/tools/computer/windows_backend.rs`): screenshots through `xcap`,
+# input through `enigo`. Target-gated so `cargo test --workspace` on
+# Linux never builds either; `computer.rs`'s own tier,
+# downscale, crop and lock logic is plain Rust and runs there against a
+# fake backend regardless.
+[target.'cfg(windows)'.dependencies]
+xcap.workspace = true
+enigo.workspace = true
+# The Job Object a `run_command` tree runs in (`src/process.rs`'s `Tree`):
+# already in Cargo.lock through other crates. The
+# sandbox's restricted token, its folder ACLs, its own CreateProcessAsUserW
+# spawn and the server's TCP peer lookup (`src/tools/sandbox/windows.rs`) take the security, pipe, file and IP helper features.
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Diagnostics_ToolHelp", "Win32_System_JobObjects", "Win32_System_Pipes", "Win32_System_Threading"] }
+
+# `killpg` for a `run_command` tree on Unix (`src/process.rs`'s `Tree`):
+# already in Cargo.lock through other crates.
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

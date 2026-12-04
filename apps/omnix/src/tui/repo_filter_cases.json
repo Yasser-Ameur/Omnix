@@ -1,0 +1,17 @@
+[
+  {"name": "an empty filter matches every row", "row": {"cwd": "/work/alpha"}, "filter": "", "matches": true},
+  {"name": "a blank filter matches every row", "row": {"cwd": "/work/alpha"}, "filter": "   ", "matches": true},
+  {"name": "a name matches the folder it names", "row": {"cwd": "/work/alpha"}, "filter": "alpha", "matches": true},
+  {"name": "a name that is not in the folder", "row": {"cwd": "/work/alpha"}, "filter": "beta", "matches": false},
+  {"name": "the case of either side does not matter", "row": {"cwd": "/Work/Alpha"}, "filter": "ALPHA", "matches": true},
+  {"name": "a path matches a folder inside it", "row": {"cwd": "/work/alpha/sub"}, "filter": "/work/alpha", "matches": true},
+  {"name": "a trailing slash on the filter is dropped", "row": {"cwd": "/work/alpha"}, "filter": "/work/alpha/", "matches": true},
+  {"name": "a trailing slash on the folder is dropped", "row": {"cwd": "/work/alpha/"}, "filter": "/work/alpha/", "matches": true},
+  {"name": "Windows separators read as slashes on both sides", "row": {"cwd": "C:\\Work\\Omnix"}, "filter": "c:\\work\\omnix", "matches": true},
+  {"name": "Windows separators in the row against a slash filter", "row": {"cwd": "C:\\Work\\Omnix"}, "filter": "work/omnix", "matches": true},
+  {"name": "a worktree session matches its repository", "row": {"cwd": "/work/alpha/.omnix/worktrees/s1", "worktree": {"repo": "/work/alpha", "path": "/work/alpha/.omnix/worktrees/s1"}}, "filter": "alpha", "matches": true},
+  {"name": "a worktree session is judged by its repository, not its own folder", "row": {"cwd": "/work/alpha/.omnix/worktrees/s1", "worktree": {"repo": "/work/alpha", "path": "/work/alpha/.omnix/worktrees/s1"}}, "filter": "worktrees", "matches": false},
+  {"name": "a worktree with no repository falls back to the folder", "row": {"cwd": "/work/alpha/.omnix/worktrees/s1", "worktree": {"path": "/work/alpha/.omnix/worktrees/s1"}}, "filter": "worktrees", "matches": true},
+  {"name": "a row with no folder matches only an empty filter", "row": {"cwd": null}, "filter": "alpha", "matches": false},
+  {"name": "a row with no folder and an empty filter", "row": {}, "filter": "", "matches": true}
+]

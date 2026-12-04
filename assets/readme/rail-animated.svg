@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="128" height="128" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Omnix rail: a request tries one candidate, is skipped, and the next one answers">
+<style>
+svg{color:#111111}
+@media (prefers-color-scheme:dark){svg{color:#E7E3DA}}
+path{stroke:currentColor}
+circle{fill:currentColor}
+.ghost{opacity:.18}
+.draw,.show,.dim{animation-timing-function:cubic-bezier(.2,.7,.2,1);animation-fill-mode:both}
+.draw{stroke-dasharray:1 2;stroke-dashoffset:1;animation-name:draw}
+.show{opacity:0;animation-name:show}
+.dim{animation-name:dim}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes show{to{opacity:1}}
+@keyframes dim{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.draw,.show,.dim{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+<path class="ghost" d="M11 16C14 16 14 8 17 8H20" stroke-width="1.25"/>
+<path class="ghost" d="M11 16H29" stroke-width="1.25"/>
+<path class="ghost" d="M11 16C14 16 14 24 17 24H20" stroke-width="1.25"/>
+<path class="draw" pathLength="1" d="M3 16H11" stroke-width="2.5" style="animation-delay:0.2s;animation-duration:0.5s"/>
+<g class="dim" style="animation-delay:1.8s;animation-duration:0.4s">
+<path class="draw" pathLength="1" d="M11 16C14 16 14 8 17 8H20" stroke-width="1.25" style="animation-delay:0.7s;animation-duration:0.6s"/>
+<circle class="show" cx="21.5" cy="8" r="1.25" style="animation-delay:1.3s;animation-duration:0.24s"/>
+</g>
+<path class="draw" pathLength="1" d="M11 16H29" stroke-width="2.5" style="animation-delay:1.8s;animation-duration:0.6s"/>
+</svg>

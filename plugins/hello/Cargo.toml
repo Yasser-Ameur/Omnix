@@ -1,0 +1,21 @@
+[package]
+name = "omnix-plugin-hello"
+description = "The example Omnix plugin: one route, one tool, one log kind, settings, a background task and a desktop bundle, laid out as its own repository would be"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+# Nothing here inherits from the workspace around it: a plugin in its own
+# repository has no such workspace. Out there `omnix` is a git dependency,
+#   omnix = { git = "https://github.com/Yasser-Ameur/Omnix", default-features = false }
+# and here it is the same crate by path; the app's workspace then patches
+# that git source to its own `crates/omnix` (`docs/omnix.md` 4.17), so both
+# see one `Plugin` trait. A plugin depends on the library only, never on
+# the app.
+[dependencies]
+omnix = { path = "../../crates/omnix", default-features = false }
+serde_json = "1"

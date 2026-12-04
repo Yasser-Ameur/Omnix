@@ -1,0 +1,5 @@
+{
+  "name": "band",
+  "version": "0.1.0",
+  "description": "A band above the prompt with the last turn's time and tool calls, and a brief: prompt rewrite"
+}

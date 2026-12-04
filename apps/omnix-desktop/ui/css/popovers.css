@@ -1,0 +1,289 @@
+/* Popovers (spec section 8): the account menu and the usage popover, both
+   anchored under the control that opened them. */
+
+#popovers {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+#popovers[hidden] {
+  display: none;
+}
+
+.popover {
+  pointer-events: auto;
+  min-width: 220px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-overlay);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  padding: var(--space-2);
+  animation: card-enter var(--duration-card) var(--curve);
+}
+
+@media (prefers-color-scheme: light) {
+  .popover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+}
+
+.popover-header {
+  padding: var(--space-2);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 40px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  /* A quiet transition on the
+     hover and selected fill, matching the rail and card entrance timing
+     tokens already used everywhere else rather than an instant snap. */
+  transition: background var(--duration-state) var(--curve);
+}
+
+.menu-row > span:first-of-type {
+  flex: 1;
+}
+
+.menu-row-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--ink-2);
+}
+
+.menu-row:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.menu-row:disabled {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.menu-shortcut {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  /* --ink-3 fails 4.5:1 on --surface (2.51
+     dark / 2.14 light); this label is live text on an enabled row. */
+  color: var(--ink-2);
+}
+
+.popover-hairline {
+  height: 1px;
+  background: var(--line);
+  margin: var(--space-1) 0;
+}
+
+.usage-popover {
+  min-width: 280px;
+}
+
+.usage-breakdown-link {
+  display: block;
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--info);
+  font-size: 12px;
+  text-align: left;
+  padding: var(--space-2);
+  margin-top: var(--space-1);
+  cursor: pointer;
+}
+
+.usage-breakdown-link:disabled {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+.usage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2);
+  font-size: 13px;
+}
+
+.usage-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  margin: 0 var(--space-2) var(--space-3);
+  overflow: hidden;
+}
+
+.usage-bar-fill {
+  height: 100%;
+  background: var(--info);
+}
+
+.usage-plan-section {
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.usage-empty {
+  /* --ink-3 fails 4.5:1 on --surface (2.51
+     dark / 2.14 light); this is a live status line, not disabled text. */
+  color: var(--ink-2);
+  font-size: 12px;
+  margin: 0;
+}
+
+.plan-limit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* The composer's mode chip picker: a plain list, no
+   candidates or efforts of its own, so it needs nothing beyond the same
+   `.popover`/`.menu-row` frame the model picker below already reuses; the
+   selected row's own fill is `.model-picker-row.selected`'s, shared here by
+   name rather than duplicated. */
+.mode-picker {
+  min-width: 200px;
+  max-width: 320px;
+  padding: var(--space-1);
+}
+
+/* Each mode's name over its one line of words. */
+.mode-picker-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+  text-align: left;
+}
+
+.mode-picker-desc {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.mode-picker-row.selected {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+/* The composer's model chip picker (spec section 5):
+   the route's candidates, then under the selected one an effort row of
+   pills. Reuses `.popover`/`.menu-row` above rather than its own frame. */
+.model-picker {
+  min-width: 240px;
+  max-width: 360px;
+  padding: var(--space-1);
+}
+
+/* Every catalog model of the route's providers can be a
+   dozen rows or more, so the list scrolls and the effort row stays put. */
+.model-picker-candidates {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.model-picker-group {
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* A model the plan may bill usage credits for (Fable on
+   claude_code), named in words on the row rather than by colour alone. */
+.model-picker-credits {
+  font-size: 11px;
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 var(--space-1);
+  white-space: nowrap;
+}
+
+.model-picker-meta {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.model-picker-row.selected {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.model-picker-efforts:empty {
+  display: none;
+}
+
+.effort-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.effort-pill {
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 2px var(--space-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background var(--duration-state) var(--curve);
+}
+
+.effort-pill:hover {
+  background: var(--surface-2);
+}
+
+.effort-pill.selected {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+/* The route and the skipped candidates, shown in the model chip's
+   popover. Quiet sans lines above the candidate list, not another
+   control, measured by hand, WCAG relative luminance, against this
+   popover's own `--surface` background (tokens.css): the "Routed to" line
+   is `--ink`, comfortably past the floor (15.5:1 dark, 17.5:1 light); the
+   skipped line is the smaller `--ink-2`, 5.5:1 dark and 4.6:1 light, both
+   still past 4.5:1 but light theme close enough to the floor that a
+   further tokens.css retune is worth re-checking against. */
+.model-picker-route {
+  padding: var(--space-1) var(--space-2);
+}
+
+.model-picker-route-line {
+  margin: 0 0 2px;
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.model-picker-skipped-line {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}

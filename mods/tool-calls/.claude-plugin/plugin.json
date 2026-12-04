@@ -1,0 +1,5 @@
+{
+  "name": "tool-calls",
+  "version": "0.1.0",
+  "description": "A pane counting the session's tool calls, opened by /tool-calls"
+}

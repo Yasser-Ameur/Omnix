@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>composer.js harness</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/composer.css" />
+  <link rel="stylesheet" href="css/popovers.css" />
+  <style>
+    /* A stand-in for #shell's layout, just wide enough to hold the
+       composer at its real max width, with the popovers layer behind it
+       the same way index.html wires it. */
+    body {
+      overflow: auto;
+    }
+    #stage {
+      max-width: 1000px;
+      margin: 40px auto;
+    }
+  </style>
+</head>
+<body>
+  <!--
+    The composer's own proof harness (`overlay.js`'s `overlay.test.html`
+    is this codebase's precedent for a standalone module test page with no server or Tauri
+    global). `dev/fake_server.py` plus the real app cannot show the bar
+    above the composer with a real branch in the browser: `api.js`'s
+    `gitInfo` is Tauri-only by design (its own comment: "There is no
+    dev-mode equivalent... dev mode always reads null"), a gap in a file this
+    page does not own. This page
+    drives the real, unmodified `Composer` class directly with the shape of
+    data `app.js` already passes it in the built app (a real branch string,
+    real diff totals, a real route), so the screenshots taken against it
+    prove the same code path the app runs, just fed data this harness
+    supplies instead of a live git checkout.
+  -->
+  <div id="stage">
+    <div id="composer"></div>
+  </div>
+  <div id="popovers" hidden></div>
+  <script type="module">
+    import { Composer } from "./js/composer.js";
+
+    const composer = new Composer(document.getElementById("composer"), {
+      onOpenModelPicker: () => {},
+      onOpenUsagePopover: () => {},
+      onOpenDiffPane: () => {},
+      onAbort: () => {},
+      onSend: () => true,
+    });
+
+    composer.setModel("claude-opus-4-5-20260101", "high", "anthropic");
+    composer.setPermissionMode("default");
+    composer.setRunning(false);
+    composer.setContextUsage({ pct: 92, known: true });
+    composer.setDiffBar({ files: 3, added: 41, removed: 12 }, "prod/ui-composer", "atlas");
+
+    // Exposed for the shoot script's `page.evaluate` calls; this is a test
+    // harness page, never shipped, so a global is the plainest way to drive
+    // it from Playwright without inventing a second protocol.
+    window.__composer = composer;
+  </script>
+</body>
+</html>

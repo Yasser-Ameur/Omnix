@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Omnix</title>
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+<body>
+  <!-- Mount points only (ui/README.md names which module owns which id and
+       which css/*.css file styles it): each region's *.js renders its own
+       DOM into its element from data, app.js only wires them together. -->
+  <div id="app">
+    <div id="titlebar"></div>
+    <div id="shell">
+      <aside id="sidebar"></aside>
+      <main id="main">
+        <div id="header"></div>
+        <div id="transcript" aria-live="polite" aria-label="Transcript"></div>
+        <div id="approval-card" hidden aria-label="Approval needed">
+          <div class="title"></div>
+          <div class="body"></div>
+          <div class="actions">
+            <button class="allow" type="button">Allow</button>
+            <button class="allow-session" type="button">Allow for this session</button>
+            <button class="deny" type="button">Deny</button>
+          </div>
+        </div>
+        <div id="composer"></div>
+      </main>
+      <aside id="rightcol"></aside>
+    </div>
+  </div>
+  <div id="popovers"></div>
+  <div id="settings-page" hidden></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

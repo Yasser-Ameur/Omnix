@@ -1,0 +1,36 @@
+/* IBM Plex Sans and Mono, vendored as woff2 files under ui/fonts
+   (DESIGN.md "Type"; version and source recorded in fonts/VERSION.txt,
+   licence in fonts/OFL.txt). Two weights per family are carried, 400 and
+   600 for Sans, 400 and 500 for Mono; a 500 or 700 sans request in
+   style.css is synthesised by the browser from these two faces rather than
+   vendoring a third file. font-display: swap shows the fallback stack
+   immediately and swaps in Plex once it loads, so first paint is never
+   blocked on the font fetch. */
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/IBMPlexSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("fonts/IBMPlexSans-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/IBMPlexMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}

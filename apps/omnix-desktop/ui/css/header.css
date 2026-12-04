@@ -1,0 +1,164 @@
+/* Thread header: folder, title and branch pill left, an icon cluster
+   right. It carries no model, cost or route: the model is the composer's
+   model chip, and the route detail is in that chip's popover, so the
+   title alone takes the width and keeps an ellipsis at 800px. */
+
+#header {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+  height: var(--header-h);
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  height: var(--header-h);
+  padding: 0 var(--space-4);
+  min-width: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.header-left .folder-icon {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+}
+
+.thread-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sans, not mono, this is interface text, a branch name, not code.
+   `--ink-2` on light `--surface-2` measures
+   4.86:1 here, over the 4.5 floor, because tokens.css darkens `--ink-2`
+   itself rather than this rule changing it. */
+.branch-pill {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 1px var(--space-2);
+}
+
+/* The project chip (the chip beside the title): the cwd's own
+   folder name, the same look sidebar.css gives a project header's label.
+   `--ink`, not `--ink-2`: tokens.css already notes `--ink-2` on light
+   `--surface-2` measures 4.16:1, under the 4.5 floor this live label needs
+   (the same reason `.bg-card-kind` in rightcol.css reads `--ink`). */
+.project-chip {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  padding: 1px var(--space-2);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The session's sandbox mode and how much of it this
+   platform enforces, a chip like the project's; an unenforced mode
+   (`unavailable`, `none`) reads in `--ink` on a `--wait` edge, so a
+   session that runs commands with no sandbox is never quiet about it. */
+.sandbox-chip {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+.sandbox-chip[data-enforcement="none"],
+.sandbox-chip[data-enforcement="unavailable"] {
+  border-color: var(--wait);
+}
+
+/* The title's own chevron menu and the header's "more" menu share this
+   positioned wrapper, the same pattern titlebar.css already
+   uses for File/Edit/View/Help: the dropdown is a sibling of the button, not
+   a child of it, since a button cannot contain other interactive elements. */
+.title-menu-wrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.title-chevron {
+  color: var(--ink-2);
+}
+
+/* `.header-left` clips its overflow for the title's ellipsis, which cut
+   the global ring's outer edge into two brackets; the ring is drawn
+   inside the button instead, in the ring's own ink. */
+.title-chevron:focus-visible {
+  box-shadow: var(--focus-ring-inset);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 0 0 auto;
+}
+
+/* The right cluster's active pane: its button fills with `--accent` and
+   `--accent-ink` while the pane is open, not just a tinted glyph
+   (DESIGN.md "Window layout"). */
+.header-icon.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.header-icon.active:hover {
+  background: var(--accent);
+}
+
+/* The header draws no route. The route is in the composer's model chip
+   popover, which shows the answering route and the skipped candidates'
+   reasons. */
+
+.chip .label-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The title's inline rename box, as wide as the title was
+   when it opens and wider as the text grows (header.js sets the width;
+   the shrink stops it at the free width before the chips), its 5px of
+   padding and border hung outside through negative margins, so the text
+   and the chevron stay put. */
+.header-left .rename-box {
+  flex: 0 1 auto;
+  min-width: 120px;
+  margin: 0 -5px;
+}
+
+/* The title's own weight: base.css's box inherits the header's 400. */
+.thread-title-input {
+  height: 24px;
+  font-weight: 600;
+}

@@ -1,0 +1,22 @@
+[
+  { "name": "nothing lists the slots", "args": "", "ask": { "verb": "list" } },
+  { "name": "a number reads one", "args": "3", "ask": { "verb": "get", "n": 3 } },
+  { "name": "slot ten is a slot", "args": "10", "ask": { "verb": "get", "n": 10 } },
+  { "name": "set stores the text after it", "args": "3 set hello", "ask": { "verb": "set", "n": 3, "text": "hello" } },
+  { "name": "set keeps a slash command whole", "args": "1 set /compact now", "ask": { "verb": "set", "n": 1, "text": "/compact now" } },
+  { "name": "the text may run on to the lines below, trimmed at both ends", "args": "4 set\nfirst line\nsecond line\n", "ask": { "verb": "set", "n": 4, "text": "first line\nsecond line" } },
+  { "name": "the clients trim the text before the PUT", "args": "2 set    indented  ", "ask": { "verb": "set", "n": 2, "text": "indented" } },
+  { "name": "clear empties one", "args": "7 clear", "ask": { "verb": "clear", "n": 7 } },
+  { "name": "a bare set is the usage", "args": "3 set", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "clear takes nothing after it", "args": "3 clear now", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "zero is no slot", "args": "0", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "eleven is no slot", "args": "11 set x", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "a word is no slot", "args": "hello", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "a signed number is no slot", "args": "+3", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "a leading zero is no slot, as the route refuses it", "args": "03", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "an unknown verb is the usage", "args": "3 frob", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "U+0085 is no space between words", "args": "3 set\u0085hi", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "U+FEFF is no space between words", "args": "3 set\ufeffhi", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "a vertical tab is no space between words", "args": "3 set\u000bhi", "error": "/slot [n] [set <text>|clear], n from 1 to 10" },
+  { "name": "U+0085 inside the text is kept", "args": "5 set a\u0085b", "ask": { "verb": "set", "n": 5, "text": "a\u0085b" } }
+]

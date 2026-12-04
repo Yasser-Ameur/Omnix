@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>overlay.js tint test</title>
+</head>
+<body>
+  <!--
+    A standalone page (no window.__TAURI__, no server) that samples the
+    canvas overlay.js actually paints to, so a regression (grey ink
+    tinted to near black by multiplying the palette by
+    the pixel's own brightness) cannot come back unnoticed. Opened directly
+    in the Browser pane; results are written into #results as plain text
+    for get_page_text, and the page title flips to PASS or FAIL.
+  -->
+  <pre id="results">running...</pre>
+  <script type="module">
+    import { tint } from "./js/overlay.js";
+
+    const lines = [];
+    let failed = false;
+
+    function check(label, condition, detail) {
+      lines.push(`${condition ? "PASS" : "FAIL"} ${label} ${detail}`);
+      if (!condition) failed = true;
+    }
+
+    // A 1x1 fully black ink pixel (lightness 0, alpha 255): the darkest
+    // possible source, so the tint must paint the palette at full strength.
+    function inkPixel() {
+      const data = new Uint8ClampedArray([0, 0, 0, 255]);
+      return new ImageData(data, 1, 1);
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const ctx = canvas.getContext("2d");
+
+    // Amber skin over a black ink pixel: sample the real canvas after
+    // putImageData, the same round trip drawFrame() performs.
+    const amberTinted = tint(inkPixel(), "#e0a63a");
+    ctx.putImageData(amberTinted, 0, 0);
+    const amber = ctx.getImageData(0, 0, 1, 1).data;
+    check(
+      "amber skin max channel above 200",
+      Math.max(amber[0], amber[1], amber[2]) > 200,
+      `rgba(${amber[0]}, ${amber[1]}, ${amber[2]}, ${amber[3]})`,
+    );
+    check("amber skin alpha is full strength on black ink", amber[3] === 255, `alpha ${amber[3]}`);
+
+    // The error row's danger token, drawn over the same black ink pixel,
+    // regardless of the amber skin above: mascot.rs's colour() names error
+    // sticky to its own tone, never the skin palette.
+    const dangerTinted = tint(inkPixel(), "#c43a2f");
+    ctx.putImageData(dangerTinted, 0, 0);
+    const danger = ctx.getImageData(0, 0, 1, 1).data;
+    check(
+      "danger tint is red, not amber",
+      danger[0] > 150 && danger[1] < 100 && danger[2] < 100,
+      `rgba(${danger[0]}, ${danger[1]}, ${danger[2]}, ${danger[3]})`,
+    );
+
+    // A light grey shading pixel (lightness well above 0) must fade toward
+    // the ground rather than paint at full strength: this is what keeps
+    // shading visible without muddying the hue, and what would catch a
+    // regression back to "multiply the palette by brightness".
+    function shadingPixel() {
+      const data = new Uint8ClampedArray([200, 200, 200, 255]);
+      return new ImageData(data, 1, 1);
+    }
+    const shaded = tint(shadingPixel(), "#e0a63a");
+    check(
+      "a light grey shading pixel is mostly transparent, not full strength",
+      shaded.data[3] < 80,
+      `alpha ${shaded.data[3]}`,
+    );
+
+    document.title = failed ? "FAIL" : "PASS";
+    document.getElementById("results").textContent = lines.join("\n");
+  </script>
+</body>
+</html>

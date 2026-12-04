@@ -1,0 +1,180 @@
+# Builds the omnix binary for each platform on a tag shaped `omnix-v*` and
+# attaches each binary plus its sha256 sum to one GitHub release.
+# `v0.2.0` tags the source. Binaries are built by this workflow only when a
+# tag shaped `omnix-v*` is pushed, and none has been, so there are no
+# binaries to download.
+name: Omnix release
+
+on:
+  push:
+    tags:
+      - "omnix-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            cargo_bin: omnix.exe
+            asset: omnix-windows-x86_64.exe
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            cargo_bin: omnix
+            asset: omnix-linux-x86_64
+          # macos-latest is an arm64 runner: each macOS asset is built for
+          # its own named target, the Intel one cross compiled.
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            cargo_bin: omnix
+            asset: omnix-macos-aarch64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            cargo_bin: omnix
+            asset: omnix-macos-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: ALSA headers for the microphone crate
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libasound2-dev pkg-config
+      # rustup reads rust-toolchain.toml; the target is added to that channel.
+      - run: rustup toolchain install && rustup target add ${{ matrix.target }}
+      - run: cargo build --release -p omnix-app --locked --target ${{ matrix.target }}
+      # Named per platform and arch so all of them sit in one release; the
+      # sha256 file sits beside it under the same asset name so a person
+      # reading the release page finds it without guessing.
+      - name: stage the asset and its checksum
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/${{ matrix.cargo_bin }}" "dist/${{ matrix.asset }}"
+          cd dist
+          if command -v sha256sum >/dev/null 2>&1; then
+            sha256sum "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
+          else
+            shasum -a 256 "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
+          fi
+      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+        with:
+          name: "Omnix ${{ github.ref_name }}"
+          files: |
+            dist/${{ matrix.asset }}
+            dist/${{ matrix.asset }}.sha256
+
+  # Builds the desktop app's installers on the same tag. The `omnix` binary built here is placed as the Tauri
+  # sidecar tauri.conf.json's `bundle.externalBin` names, `binaries/omnix`, so
+  # `cargo tauri build` picks it up with no change to `find_omnix_binary`:
+  # Tauri copies a `binaries/omnix-<target-triple>(.exe)` source into the
+  # bundle as plain `omnix(.exe)` beside the app executable, which is exactly
+  # what that lookup already searches for.
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            os_name: windows
+            arch: x86_64
+            target: x86_64-pc-windows-msvc
+            bin_ext: ".exe"
+          - os: ubuntu-latest
+            os_name: linux
+            arch: x86_64
+            target: x86_64-unknown-linux-gnu
+            bin_ext: ""
+          - os: macos-latest
+            os_name: macos
+            arch: x86_64
+            target: x86_64-apple-darwin
+            bin_ext: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      # rustup reads rust-toolchain.toml; the target is added to that channel.
+      - run: rustup toolchain install && rustup target add ${{ matrix.target }}
+      # webkit2gtk 4.1 and the rest of the Tauri Linux prerequisites
+      # (https://v2.tauri.app/start/prerequisites/#linux).
+      - name: install the Tauri Linux prerequisites
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libssl-dev \
+            libxdo-dev \
+            libgtk-3-dev \
+            libasound2-dev
+      - run: cargo build --release -p omnix-app --locked --target ${{ matrix.target }}
+      - name: place the built omnix binary as the Tauri sidecar
+        shell: bash
+        run: |
+          mkdir -p apps/omnix-desktop/binaries
+          cp "target/${{ matrix.target }}/release/omnix${{ matrix.bin_ext }}" \
+             "apps/omnix-desktop/binaries/omnix-${{ matrix.target }}${{ matrix.bin_ext }}"
+      # The desktop's target is under 20 MB installed (docs/omnix.md 1b).
+      # With no tagName, tauri-action only builds, so the check below
+      # reads the real installer before anything is published. The
+      # publishing step after it runs tauri build again: cargo has nothing
+      # to do, but the bundler makes the NSIS and MSI installers a second
+      # time.
+      - name: build the Windows installer to measure it
+        if: matrix.os == 'windows-latest'
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        with:
+          projectPath: apps/omnix-desktop
+      # 20 MB as decimal bytes. Each must fit: the NSIS installer, and the
+      # pair it installs (the app and its omnix sidecar) together. No
+      # installer has been built and measured yet, so this step warns and
+      # lets the installer publish; drop continue-on-error once a measured
+      # build fits.
+      - name: the install stays under the size budget
+        if: matrix.os == 'windows-latest'
+        continue-on-error: true
+        shell: bash
+        run: |
+          budget=20000000
+          installer=$(ls apps/omnix-desktop/target/release/bundle/nsis/*-setup.exe)
+          app=$(wc -c < apps/omnix-desktop/target/release/omnix-desktop.exe)
+          sidecar=$(wc -c < "target/${{ matrix.target }}/release/omnix.exe")
+          setup=$(wc -c < "$installer")
+          pair=$((app + sidecar))
+          echo "installer $setup, omnix-desktop.exe $app, omnix.exe $sidecar, pair $pair, budget $budget"
+          if [ "$setup" -gt "$budget" ] || [ "$pair" -gt "$budget" ]; then
+            echo "::warning::the desktop install is over its $budget byte budget"
+            exit 1
+          fi
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/omnix-desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: "Omnix ${{ github.ref_name }}"
+          # No `latest.json` yet: the updater (tauri.conf.json's
+          # `plugins.updater`) checks every update against a signing key's
+          # `pubkey` and reads its `endpoints`, both empty, since signing is
+          # the maintainer's. Once a maintainer makes a key (`tauri signer
+          # generate`), puts its public half in `pubkey`, this release's
+          # latest.json URL in `endpoints`, sets `bundle.createUpdaterArtifacts:
+          # true` in tauri.conf.json (Tauri v2 builds no signed updater
+          # bundle without it), stores its private half (and its password,
+          # if any) as repository secrets and passes them to this step's
+          # `env` as TAURI_SIGNING_PRIVATE_KEY and
+          # TAURI_SIGNING_PRIVATE_KEY_PASSWORD (tauri-action reads them from
+          # the step's `env`), flip this to true and the action signs the
+          # bundles and publishes latest.json.
+          uploadUpdaterJson: false
+          releaseAssetNamePattern: "omnix-desktop-${{ matrix.os_name }}-${{ matrix.arch }}[ext]"

@@ -1,0 +1,319 @@
+/* Plugins: Settings > Plugins cards, a plugin log item in
+   the transcript when its own bundle draws none, and the slots a bundle
+   fills. Tokens only. */
+
+.plugin-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+  max-width: 640px;
+}
+
+.plugin-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.plugin-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.plugin-card-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+/* The settings pane's switch (`.settings-switch`, settings.css); while its
+   toggle request runs it shows progress, not a refusal, and keeps focus. */
+.plugin-card-toggle[aria-busy="true"] {
+  cursor: progress;
+}
+
+.plugin-card-version {
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.plugin-card-desc,
+.plugin-empty {
+  margin: var(--space-2) 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.plugin-card-note:empty {
+  display: none;
+}
+
+.plugin-card-note {
+  margin: var(--space-2) 0 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+.plugin-card-body:not(:empty) {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+/* The same shape as hello's own panel, so a card keeps its width whether
+   the bundle's panel or this form draws it. */
+.plugin-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.plugin-settings-form button {
+  align-self: flex-start;
+}
+
+/* A button in a plugin's card (the plain form's Save, or a bundle's own
+   `dialog-button`) is the core's secondary button, as the Terminal's "Open
+   a terminal" is, not the dialog's filled one. */
+.plugin-card-body .dialog-button {
+  border-color: var(--line-strong);
+  background: transparent;
+}
+
+.plugin-card-body .dialog-button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.plugin-settings-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.plugin-settings-form label.plugin-settings-switch {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.plugin-settings-form input[type="text"],
+.plugin-settings-form input[type="number"] {
+  border: 1px solid var(--line-strong-2);
+  background: var(--field);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  font: inherit;
+}
+
+.plugin-settings-status {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.line.plugin-line {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.plugin-item-head {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.plugin-item-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-1) 0 0;
+}
+
+.plugin-item-fields dt {
+  color: var(--ink-2);
+}
+
+.plugin-item-fields dd {
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* The slots. The pane, header and composer mounts add no box of
+   their own, so a plugin's panel or buttons sit in the core's own row. */
+.plugin-slot-pane,
+.plugin-slot-header,
+.plugin-slot-composer {
+  display: contents;
+}
+
+.plugin-slot-sidebar:not(:empty) {
+  padding: 0 var(--space-2) var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.plugin-section {
+  padding: var(--space-2) var(--space-2) 0;
+}
+
+.plugin-section-title {
+  margin: 0 0 var(--space-1);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+/* A pane shares the column's height with the core panels, as they share
+   it with each other in the Claude desktop app, down to a 120px floor that keeps its
+   header and a few lines, so at a normal window height only its own body
+   scrolls; below the panels' floors taken together the column scrolls. */
+.plugin-pane {
+  /* The pane takes what the core panels leave at their
+     natural height, never its content's height, so it squeezes none. */
+  flex: 1 1 0;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+}
+
+.plugin-pane .panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.plugin-section-body,
+.plugin-pane .panel-body {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.plugin-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.plugin-action-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  background: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+/* With an icon the label stays in the button for screen readers only. */
+.plugin-action.has-icon .plugin-action-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.plugin-action:not(.has-icon) {
+  width: auto;
+  padding: 0 var(--space-2);
+  font-size: 12px;
+}
+
+.plugin-failed {
+  margin: 0;
+  font-size: 13px;
+  color: var(--danger);
+}
+
+/* A plugin draws only inside a frame of its own,
+   which takes the height it reports (a section, a settings panel, an
+   item) or, in a pane, fills the body and scrolls inside; the pane's own
+   padding is drawn in the frame, by its `panel-body`. */
+.plugin-frame {
+  display: block;
+  width: 100%;
+  /* One pixel until the frame says its height: Chromium holds back the
+     rendering of a cross-origin frame with none, its size report too. */
+  height: 1px;
+  border: 0;
+  background: transparent;
+}
+
+.plugin-frame[hidden] {
+  display: none;
+}
+
+.plugin-pane .panel-body.plugin-frame-host {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.plugin-pane .panel-body.plugin-frame-host > .plugin-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.plugin-pane .panel-body.plugin-frame-host > .plugin-failed {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+/* An item run's "Show <n> more", under its frame: a quiet text button in
+   the transcript's own ink. */
+.plugin-run-more {
+  margin-top: var(--space-1);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.plugin-run-more:hover {
+  color: var(--ink);
+}
+
+/* The chat slots sit last in the transcript, under its lines. */
+.plugin-chat-slot {
+  margin-bottom: var(--space-3);
+}
+
+.plugin-chat > [hidden] {
+  display: none;
+}
+
+/* A sidebar tab's frame fills the tab's body, which fills
+   the sidebar's (sidebar.css `.plugin-slot-tab`); the frame scrolls its
+   own root. A failed tab says why in the body's inset. */
+.plugin-tab,
+.plugin-tab-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.plugin-tab-body > .plugin-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.plugin-tab-body > .plugin-failed {
+  padding: var(--space-2) var(--space-3);
+}

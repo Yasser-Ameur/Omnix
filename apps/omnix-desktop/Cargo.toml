@@ -1,0 +1,61 @@
+[package]
+name = "omnix-desktop"
+description = "The Omnix desktop app, a Tauri 2 client over `omnix serve`: sessions, a streamed transcript, approvals, a tray and a dictation shortcut"
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/Yasser-Ameur/Omnix"
+
+[[bin]]
+name = "omnix-desktop"
+path = "src/main.rs"
+
+# Its own workspace, excluded from the root one: see the root Cargo.toml.
+[workspace]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+omnix = { path = "../../crates/omnix" }
+# "unstable" (docs/omnix.md 4.16): the browser pane's
+# child webview needs `tauri::Window::add_child`, gated `all(desktop,
+# feature = "unstable")` upstream (src/browser.rs's own comment).
+# Tauri's defaults but `dynamic-acl`, which embeds every
+# plugin's permission manifests for `Manager::add_capability`; the app's
+# capabilities are the static files in capabilities/, resolved at build time.
+tauri = { version = "2", default-features = false, features = ["wry", "compression", "common-controls-v6", "x11", "dbus", "tray-icon", "unstable"] }
+tauri-plugin-notification = "2"
+tauri-plugin-global-shortcut = "2"
+# The updater's default `rustls-tls` only adds rustls'
+# `ring` provider beside the aws-lc one reqwest's `rustls` (below) builds;
+# the updater's client takes reqwest's TLS either way.
+tauri-plugin-updater = { version = "2", default-features = false, features = ["system-proxy", "zip"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+anyhow = "1.0.104"
+dirs = "7.0.0"
+tokio = { version = "1.53.1", features = ["full"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["blocking", "rustls", "json"] }
+
+# WebView2's FrameNavigationStarting, which wry
+# does not expose (src/navigation.rs); the versions wry already links.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows-core = "0.62"
+# The pickers' IFileOpenDialog in process
+# (src/dialogs.rs); the version webview2-com already links.
+# The taskbar icon (src/main.rs `taskbar_icon`) needs LoadImageW, WM_SETICON
+# and the module handle.
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader"] }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+# Built for size, as the root workspace's sidecar is: see its
+# [profile.release] and omnix-release.yml's size gate.
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true
+opt-level = "z"

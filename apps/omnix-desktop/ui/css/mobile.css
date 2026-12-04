@@ -1,0 +1,347 @@
+/* The phone layout (docs/omnix-desktop.md "Remote
+   control"): the desktop's own page served by `omnix serve`'s remote
+   listener to a paired phone, `html.phone` set by `pair.js` (and by the
+   dev harness's `?phone=1` for the 390 px proof). base.css's 640 px rules
+   already give one column and a sidebar overlay; this file adds what a
+   thumb needs: 44 px targets, no control that only hover shows, a
+   composer anchored to the bottom that follows the keyboard (`--phone-vh`
+   is `visualViewport.height`), the approval card as a full width sheet
+   with a large Allow and Deny, diffs that scroll sideways rather than
+   widening the page, and none of the window's own chrome (the title bar's
+   drag area and menus, the right column, the terminal, dictation, which
+   records on the server's microphone). Every colour is a token. */
+
+html.phone,
+html.phone body {
+  overscroll-behavior: none;
+}
+
+html.phone #app {
+  height: var(--phone-vh, 100dvh);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+html.phone #shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The title bar keeps the mark and the sessions toggle; the drag area,
+   back and forward, and the menu words are the window's. */
+html.phone #titlebar {
+  -webkit-app-region: no-drag;
+  padding-top: env(safe-area-inset-top);
+  height: calc(var(--titlebar-h) + env(safe-area-inset-top));
+}
+
+html.phone #titlebar .titlebar-sep,
+html.phone #titlebar .titlebar-menu,
+html.phone #titlebar [aria-label="Back"],
+html.phone #titlebar [aria-label="Forward"] {
+  display: none;
+}
+
+html.phone #titlebar button {
+  width: 44px;
+  height: 44px;
+}
+
+/* The sessions list fills the screen when open; a tap on a row closes it
+   (`pair.js`). */
+html.phone #shell:not(.sidebar-collapsed) #sidebar {
+  position: fixed;
+  top: calc(var(--titlebar-h) + env(safe-area-inset-top));
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  z-index: 55;
+  box-shadow: none;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* The tab strip leads the overlay, Sessions and each
+   plugin's tab 44 px tall, as every target on a phone is. */
+html.phone .sidebar-tabs {
+  height: 44px;
+}
+
+html.phone .sidebar-tab {
+  padding: 0 var(--space-3);
+}
+
+html.phone .session-row {
+  height: 44px;
+  font-size: 15px;
+}
+
+/* No hover on a phone: a row's menu button always shows. */
+html.phone .session-kebab {
+  opacity: 1;
+  width: 44px;
+  height: 44px;
+  top: 0;
+  right: 0;
+}
+
+html.phone .session-row {
+  padding-right: calc(var(--space-2) + 44px);
+}
+
+html.phone .nav-row,
+html.phone .icon-button,
+html.phone .header-icon,
+html.phone .chip,
+html.phone .dialog-button,
+html.phone .send-disc,
+html.phone #attach-files {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* The header wraps: the title keeps a whole line, the chips and icons go
+   under it. */
+html.phone #header,
+html.phone .header-row {
+  height: auto;
+}
+
+html.phone .header-row {
+  flex-wrap: wrap;
+  row-gap: 0;
+  padding: 0 var(--space-3);
+}
+
+html.phone .header-left {
+  flex: 1 1 100%;
+  min-height: 44px;
+}
+
+html.phone .header-left .folder-icon,
+html.phone #approval-card .approval-hint {
+  display: none;
+}
+
+/* No hover on a phone: Fork from here always shows, at a thumb's size. */
+html.phone .user-fork {
+  opacity: 1;
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+}
+
+html.phone .activity-summary-line {
+  min-height: 44px;
+}
+
+/* At a phone's width the header keeps the title, the sandbox chip and the
+   menu; the project and branch chips repeat what the sessions list shows,
+   and an option's key hint names a key a phone has not got. */
+@media (max-width: 400px) {
+  html.phone .project-chip,
+  html.phone .branch-pill,
+  html.phone #approval-card .option-key {
+    display: none;
+  }
+}
+
+/* The window's own panes stay on the desktop: a phone may not open a
+   terminal (the server refuses it), and the right column has no room. */
+html.phone #rightcol,
+html.phone #mic,
+html.phone .header-icon[aria-label="Terminal"],
+html.phone .header-icon.diff-stat,
+html.phone .header-icon[aria-label="Toggle the browser pane"] {
+  display: none;
+}
+
+/* The composer sits at the bottom of the visible area, above the keyboard
+   when it is up, clear of the home indicator. */
+html.phone #main {
+  min-height: 0;
+}
+
+html.phone #composer {
+  padding: var(--space-2) var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom));
+  max-width: none;
+}
+
+html.phone #turn-input {
+  font-size: 16px; /* under 16 px a phone zooms the page on focus */
+}
+
+html.phone #composer-controls {
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+}
+
+html.phone #diff-bar .create-pr-split {
+  display: none;
+}
+
+/* The transcript never widens the page: long lines wrap, and a diff or a
+   command's output scrolls inside its own box. */
+html.phone #transcript {
+  overflow-x: hidden;
+}
+
+html.phone .inline-diff {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+html.phone .inline-diff .diff-line {
+  white-space: pre;
+  overflow-wrap: normal;
+  width: max-content;
+  min-width: 100%;
+}
+
+html.phone #transcript pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* The approval card is a sheet over the bottom of the screen, full width,
+   its answers large enough for a thumb. */
+html.phone #approval-card:not([hidden]) {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  width: 100%;
+  max-width: none;
+  max-height: 70%;
+  margin: 0;
+  border: none;
+  border-top: 3px solid var(--wait);
+  border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
+  padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
+  box-shadow: var(--shadow-popover);
+}
+
+html.phone #approval-card .actions > button {
+  min-height: 52px;
+  font-size: 16px;
+}
+
+html.phone #approval-card .actions > .allow {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+html.phone #approval-card .actions > .deny {
+  border-color: var(--danger-fill);
+  background: var(--danger-fill);
+  color: var(--danger-fill-ink);
+}
+
+/* Settings fills the screen. */
+html.phone #settings-page .settings-page {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* --- The pairing page (`pair.js`) --- */
+
+html.pairing #app {
+  display: none;
+}
+
+html.pairing body {
+  overflow: auto;
+}
+
+.pair-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--space-6) + env(safe-area-inset-top)) var(--space-4) var(--space-6);
+  background: var(--ground);
+}
+
+.pair-card {
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-6) var(--space-4) var(--space-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-overlay);
+  background: var(--surface);
+}
+
+.pair-title {
+  margin: 0 0 var(--space-3);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.pair-text {
+  margin: 0 0 var(--space-3);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+/* An identifier compared byte by byte, so mono, as a command is. */
+.pair-fingerprint {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface-inset);
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.pair-label {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.pair-name {
+  height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+
+.pair-button {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pair-button[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.pair-status:empty {
+  display: none;
+}
+
+.pair-status {
+  margin: var(--space-3) 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.pair-status.is-error {
+  color: var(--danger);
+}

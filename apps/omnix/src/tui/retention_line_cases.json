@@ -1,0 +1,11 @@
+[
+  {"name": "no sweep yet", "retention": null, "line": "Last run folder sweep: none yet"},
+  {"name": "a server that sends no field", "retention": "absent", "line": "Last run folder sweep: none yet"},
+  {"name": "several folders and worktrees", "retention": {"at": 1793889000, "deleted": 3, "bytes": 1572864, "kept": ["a", "b"]}, "line": "Last run folder sweep: 3 folders, 1.5 MB freed, 2 worktrees kept, 2026-11-05 14:30 UTC"},
+  {"name": "one folder and one worktree", "retention": {"at": 1793889000, "deleted": 1, "bytes": 2048, "kept": ["a"]}, "line": "Last run folder sweep: 1 folder, 2.0 KB freed, 1 worktree kept, 2026-11-05 14:30 UTC"},
+  {"name": "nothing removed", "retention": {"at": 1793889000, "deleted": 0, "bytes": 0, "kept": []}, "line": "Last run folder sweep: 0 folders, 0 B freed, 0 worktrees kept, 2026-11-05 14:30 UTC"},
+  {"name": "a tie floors instead of rounding up", "retention": {"at": 1793889000, "deleted": 1, "bytes": 1280, "kept": []}, "line": "Last run folder sweep: 1 folder, 1.2 KB freed, 0 worktrees kept, 2026-11-05 14:30 UTC"},
+  {"name": "bytes under a kilobyte", "retention": {"at": 1793889000, "deleted": 1, "bytes": 512, "kept": []}, "line": "Last run folder sweep: 1 folder, 512 B freed, 0 worktrees kept, 2026-11-05 14:30 UTC"},
+  {"name": "gigabytes", "retention": {"at": 1793889000, "deleted": 40, "bytes": 3221225472, "kept": []}, "line": "Last run folder sweep: 40 folders, 3.0 GB freed, 0 worktrees kept, 2026-11-05 14:30 UTC"},
+  {"name": "a record with no kept list", "retention": {"at": 1793889000, "deleted": 2, "bytes": 1048576}, "line": "Last run folder sweep: 2 folders, 1.0 MB freed, 0 worktrees kept, 2026-11-05 14:30 UTC"}
+]

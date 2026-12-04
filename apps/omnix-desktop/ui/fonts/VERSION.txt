@@ -1,0 +1,15 @@
+IBM Plex Sans and IBM Plex Mono, vendored as static woff2 files.
+
+Source: jsdelivr npm mirror of the fontsource packages, pinned version 5.2.5.
+
+  https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.2.5/files/ibm-plex-sans-latin-400-normal.woff2
+  https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.2.5/files/ibm-plex-sans-latin-600-normal.woff2
+  https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.2.5/files/ibm-plex-mono-latin-400-normal.woff2
+  https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-mono@5.2.5/files/ibm-plex-mono-latin-500-normal.woff2
+
+Licence: OFL.txt beside this file, IBM Plex's copyright notice (it covers
+both families) followed by the SIL Open Font License 1.1 text.
+
+Weights carried: Sans 400 and 600, Mono 400 and 500, matching fonts.css.
+Any other weight the stylesheet asks for (500 or 700 sans) is synthesised
+by the browser from these two faces; no other file is vendored.

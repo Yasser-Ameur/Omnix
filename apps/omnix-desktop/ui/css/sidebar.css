@@ -1,0 +1,914 @@
+/* Sidebar (Claude, spec section 2): a tab strip while a plugin has a tab,
+   top rows, project headers with session rows, a footer strip. */
+
+#sidebar {
+  border-right: 1px solid var(--line);
+  /* The sidebar is chrome, one step darker than the main workspace
+     (--ground) in dark theme, matching the Claude desktop app's ramp; --chrome reuses
+     --surface's own value in light theme, where that logic already held. */
+  background: var(--chrome);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar-top {
+  padding: var(--space-2);
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 32px;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0 var(--space-2);
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.nav-row:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.nav-row:disabled {
+  cursor: not-allowed;
+  color: var(--ink-3);
+}
+
+.sidebar-section {
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.section-label {
+  padding: var(--space-1) var(--space-2);
+  font-size: 12px;
+  /* --ink-3 measures 2.51 dark / 2.14 light
+     on --surface, well under the 4.5 floor for this live label; --ink-2
+     clears both (5.52 / 4.60). */
+  color: var(--ink-2);
+}
+
+.sidebar-projects {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.project-group {
+  margin-bottom: var(--space-2);
+}
+
+.project-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink-2);
+}
+
+.project-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+/* The folder glyph keeps its size and the name ellipsises when the
+   sidebar is narrow. */
+.project-name > svg {
+  flex-shrink: 0;
+}
+
+.project-name > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-actions {
+  display: flex;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.icon-button {
+  border: none;
+  background: none;
+  color: var(--ink-2);
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.icon-button:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.icon-button.active {
+  color: var(--accent);
+}
+
+.session-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.session-empty {
+  padding: var(--space-1) var(--space-2);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* A 26px row (DESIGN.md "Window layout"). */
+.session-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 26px;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0 var(--space-2);
+  cursor: pointer;
+}
+
+/* Hover takes the lighter `--row-hover`, so only the selected row reads
+   as filled. */
+.session-row:hover {
+  background: var(--row-hover);
+}
+
+.session-row[aria-current="true"] {
+  background: var(--surface-2);
+}
+
+.session-row .state-glyph {
+  flex: 0 0 14px;
+  width: 14px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.session-row .state-glyph.state-awaiting {
+  color: var(--wait);
+}
+
+.session-row .state-glyph.state-error {
+  color: var(--danger);
+}
+
+.session-row .state-glyph.state-running {
+  color: var(--run);
+}
+
+/* The idle/done glyph stays --ink-2 even in the selected row (it read
+   pure white before); only a state that needs to draw the eye (awaiting,
+   error, running) escalates to a stronger colour. */
+
+/* `--run` on the row's own background clears 4.5:1, but the selected and
+   hovered row swap that background for `--surface-2`, where light theme's
+   `--run` measures 4.40:1: both states read `--ink` instead. */
+.session-row[aria-current="true"] .state-glyph.state-running,
+.session-row:hover .state-glyph.state-running {
+  color: var(--ink);
+}
+
+.session-row .title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.session-row[aria-current="true"] .title,
+.session-row:hover .title {
+  color: var(--ink);
+}
+
+.session-row .age {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.session-row[aria-current="true"] .age,
+.session-row:hover .age {
+  color: var(--ink);
+}
+
+.show-more {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: var(--space-1) var(--space-2);
+  font-size: 12px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.show-more:hover {
+  color: var(--ink);
+}
+
+/* "Load more sessions": the global control under every project's
+   own "Show N more", expanding every group's hidden rows at once. */
+.load-more-sessions {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: var(--space-2) var(--space-2);
+  font-size: 12px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.load-more-sessions:hover {
+  color: var(--ink);
+}
+
+.sidebar-footer-wrap {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--line);
+}
+
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: none;
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  text-align: left;
+}
+
+/* One line: "Omnix · Max", the chevron right after it. */
+.footer-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  line-height: 1.3;
+}
+
+.footer-chevron {
+  flex: 0 0 auto;
+  color: var(--ink-2);
+}
+
+.footer-settings {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-right: var(--space-2);
+  width: 24px;
+  height: 24px;
+}
+
+.sidebar-footer:hover {
+  background: var(--surface-2);
+}
+
+/* ink-2 on the hover ground measures 4.16 in light; the plan lifts to
+   ink while the footer is hovered, as the row titles do. */
+.sidebar-footer:hover .footer-plan {
+  color: var(--ink);
+}
+
+.sidebar-footer .avatar {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* The rail mark, Omnix's own, in the avatar's neutral circle, in ink, as
+   the Claude desktop app draws its initial; a vendor's mark never sits here (DESIGN.md
+   "Provider marks"). */
+.sidebar-footer .avatar .rail-mark {
+  display: block;
+}
+
+.sidebar-footer .footer-name {
+  flex: 0 0 auto;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* The search field a project header's search icon opens. */
+.project-search-row {
+  padding: 0 var(--space-2) var(--space-1);
+}
+
+.project-search-input {
+  width: 100%;
+  background: var(--field);
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  color: var(--ink);
+  padding: 3px var(--space-2);
+  font-size: 12px;
+  font-family: var(--font-sans);
+}
+
+.project-search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* The plan ("Max", "API") is words, so sans, not mono. */
+.sidebar-footer .footer-plan {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+/* A row's hover button, its menu, inline rename and the
+   delete dialog. The hover button sits over the row's right end; the title
+   gives up that width whenever it shows (hover, focus, or its menu open
+   with the pointer gone into the menu), so the ellipsis never runs under
+   it. The hit area is 24px; the glyph stays the 14px dots. */
+.session-item {
+  position: relative;
+}
+
+.session-kebab {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+}
+
+.session-item:hover .session-kebab,
+.session-row:focus-visible + .session-kebab,
+.session-item.menu-target .session-kebab {
+  opacity: 1;
+}
+
+/* A right click's menu opens at the pointer, over the button. */
+.session-item.menu-at-pointer .session-kebab {
+  visibility: hidden;
+}
+
+/* Reserved only while the button shows: a row focused by a click (after a
+   menu action) has no button, so its title keeps the whole width. */
+.sidebar-projects:not(:has(.session-item.renaming)) .session-item:hover .session-row,
+.session-row:focus-visible,
+.session-item.menu-target .session-row {
+  padding-right: calc(var(--space-2) + 24px);
+}
+
+/* The row stays highlighted while the pointer is on its hover button (a
+   sibling of the row, not inside it) and while a menu acts on it with the
+   pointer gone into the menu, as Claude desktop keeps it. */
+.session-item:hover .session-row:not([aria-current="true"]),
+.session-item.menu-target .session-row:not([aria-current="true"]) {
+  background: var(--row-hover);
+}
+
+/* A row being renamed keeps the field's step up, not the hover ground. */
+.session-item.renaming .session-row {
+  background: var(--surface-2);
+}
+
+/* The row's own focus ring is drawn inside it, as the header chevron's is:
+   the outer ring spilled past the row onto its neighbour. */
+.session-row:focus-visible {
+  box-shadow: var(--focus-ring-inset);
+}
+
+.session-item:hover .session-row .state-glyph.state-running {
+  color: var(--ink);
+}
+
+/* The title reads the same bright ink whether the pointer is on the row,
+   on its hover button, or the keyboard is in it. */
+.sidebar-projects:not(:has(.session-item.renaming)) .session-item:hover .session-row .title,
+.session-item:focus-within .session-row .title {
+  color: var(--ink);
+}
+
+/* While a row is being renamed no other row answers the pointer (its fill,
+   button, button gap and bright title all stay off, the last two through
+   the `:not(:has(...))` guards above), so only the edited row and the open
+   session stay highlighted. */
+.sidebar-projects:has(.session-item.renaming)
+  .session-item:not(.renaming):hover
+  .session-row:not([aria-current="true"]) {
+  background: none;
+}
+
+.sidebar-projects:has(.session-item.renaming) .session-item:not(.renaming) .session-kebab {
+  visibility: hidden;
+}
+
+/* The hover button is hidden while renaming, so the box takes the row's
+   whole width. */
+.session-item.renaming .session-row {
+  cursor: default;
+  padding-right: var(--space-2);
+}
+
+/* The button's own square sits on the highlighted row, so it takes the
+   next step up; it stays pressed while its menu is open. */
+.session-kebab:hover:not(:disabled),
+.session-kebab[aria-expanded="true"] {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+/* A row's rename box (the shared box is base.css's). */
+.session-row .rename-box {
+  flex: 1 1 auto;
+  margin-left: -5px;
+}
+
+.session-rename-input {
+  height: 20px;
+  font-size: 13px;
+}
+
+.dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  background: var(--scrim);
+}
+
+.confirm-dialog {
+  width: min(400px, 100%);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius-overlay);
+  box-shadow: var(--shadow-dialog);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  font-family: var(--font-sans);
+  /* A long body (a link's folder path) scrolls inside the card; the title
+     and the buttons stay on screen. */
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2 * var(--gutter));
+  /* The ring's gap in the dialog's own fill, not the page's `--ground`. */
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink);
+}
+
+.confirm-dialog-title {
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.confirm-dialog-body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.confirm-dialog-body strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.confirm-dialog-error {
+  margin: var(--space-2) 0 0;
+  font-size: 13px;
+  color: var(--danger);
+  text-wrap: pretty;
+}
+
+/* A 409's note is information, not a failure. */
+.confirm-dialog-error.note {
+  color: var(--ink-2);
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  flex-shrink: 0;
+}
+
+.dialog-button {
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dialog-button:hover:not(:disabled) {
+  background: var(--field);
+}
+
+.dialog-button.danger {
+  border-color: var(--danger-fill);
+  background: var(--danger-fill);
+  color: var(--danger-fill-ink);
+}
+
+.dialog-button.danger:hover:not(:disabled) {
+  border-color: var(--danger-fill-hover);
+  background: var(--danger-fill-hover);
+}
+
+.dialog-button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+/* The sessions list with no session at all: the rail mark beside one muted
+   line (DESIGN.md "Motif and mark"). */
+.sessions-empty {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* The search box at the top of the sidebar, its hits in
+   place of the projects while it holds a query. */
+.sidebar-search {
+  display: flex;
+  flex-direction: column;
+  /* Never squeezed by the list below it; it takes the room only while it
+     holds a query. */
+  flex: 0 0 auto;
+  min-height: 0;
+  padding: var(--space-2) var(--space-2) 0;
+}
+
+#sidebar.searching .sidebar-search {
+  flex: 1 1 auto;
+}
+
+#sidebar.searching .sidebar-top,
+#sidebar.searching .sidebar-projects {
+  display: none;
+}
+
+.sidebar-search-input {
+  width: 100%;
+  height: 28px;
+  background: var(--field);
+  border: 1px solid var(--line-strong-2);
+  border-radius: var(--radius);
+  color: var(--ink);
+  padding: 0 var(--space-2);
+  font-size: 13px;
+  font-family: var(--font-sans);
+}
+
+.sidebar-search-input::placeholder {
+  color: var(--ink-2);
+}
+
+/* One focus mark: the border, the global ring turned off (UI gate). */
+.sidebar-search-input:focus,
+.sidebar-search-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+  border-color: var(--accent-edge);
+}
+
+.search-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-2) 0;
+}
+
+.search-results[hidden] {
+  display: none;
+}
+
+.search-group + .search-group {
+  margin-top: var(--space-3);
+}
+
+.search-group-title {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-hit {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.4;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.search-hit:hover {
+  background: var(--row-hover);
+}
+
+.search-hit:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+
+.search-hit-kind {
+  flex: 0 0 44px;
+  color: var(--ink-2);
+}
+
+.search-hit-snippet {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* One emphasis on the matched word: weight alone. */
+.search-hit-snippet mark {
+  background: none;
+  color: inherit;
+  font-weight: 600;
+}
+
+.search-empty {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* A turn waiting out a usage limit reads as waiting, as
+   an awaiting row does. */
+.session-row .state-glyph.state-waiting {
+  color: var(--wait);
+}
+
+/* An unread row's dot before its title, a pinned row's
+   pin after it. */
+.session-row .unread-dot {
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--info);
+}
+
+.session-row .pin-glyph {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--ink-2);
+}
+
+/* A read row keeps the dot's column, so every title starts at one x
+   (a class, not `hidden`, which base.css makes `display: none`). */
+.session-row .unread-dot.read {
+  visibility: hidden;
+}
+
+.session-row .pin-glyph[hidden] {
+  display: none;
+}
+
+/* The archived rows, folded at the list's foot. */
+.archived-section {
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-2);
+}
+
+.archived-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  height: 26px;
+  padding: 0 var(--space-2);
+  background: none;
+  border: none;
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.archived-toggle:hover {
+  background: var(--row-hover);
+}
+
+.archived-toggle[aria-expanded="false"] .archived-chevron {
+  transform: rotate(-90deg);
+}
+
+/* The Usage dialog's tables, sans like every other figure
+   that is not code. */
+.confirm-dialog.usage-dialog {
+  width: min(560px, 100%);
+  overflow-y: auto;
+}
+
+.usage-table {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.usage-table caption {
+  text-align: left;
+  padding-bottom: var(--space-1);
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.usage-table th,
+.usage-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.usage-table th[scope="row"],
+.usage-table thead th:first-child {
+  text-align: left;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.usage-table thead th {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+/* The tab strip above the search, after Hermes's pane tab
+   strip (apps/desktop src/components/ui/pane-tab.tsx:256-286): 28 px on
+   the sidebar's own `--chrome`, with no rule under it, since the chosen
+   tab's underline is the only seam (pane-tab.tsx:262-264), and a `--line`
+   divider between tabs (pane-tab.tsx:22, `not-first:border-l`). Text tabs
+   in the sans at 11 px, weight 500, uppercase with wide tracking, cut with
+   an ellipsis past 160 px. The chosen tab reads `--ink` over a 2 px
+   `--accent` underline (3.8:1 dark, 5.3:1 light on `--chrome`, a non-text
+   mark) drawn above the focus ring, so the ring never hides which tab is
+   chosen; the others `--ink-2` (6.70 dark, 4.75 light), taking `--ink` on
+   the hover's `--surface-2`, since `--ink-2` there is 4.16 in light. */
+.sidebar-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 var(--space-2);
+  background: var(--chrome);
+}
+
+.sidebar-tab {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 160px;
+  height: 100%;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none;
+  border-radius: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.sidebar-tab:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.sidebar-tab + .sidebar-tab {
+  border-left: 1px solid var(--line);
+}
+
+.sidebar-tab[aria-selected="true"] {
+  color: var(--ink);
+}
+
+.sidebar-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+.sidebar-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring-inset);
+}
+
+/* The parts a tab hides (the strip with Sessions alone, the Sessions body
+   on a plugin's tab, a plugin's tab while another shows): an id beats each
+   part's own `display`. */
+#sidebar > [hidden],
+#sidebar .plugin-slot-tab > [hidden] {
+  display: none;
+}
+
+/* The Sessions panel and a plugin's tab each fill the body between the
+   strip and the footer; a tab's frame scrolls inside (plugins.css). */
+.sidebar-sessions,
+.plugin-slot-tab {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The repository filter under the search box. */
+.sidebar-repo-filter {
+  flex: 0 0 auto;
+  padding: var(--space-2) var(--space-2) 0;
+}

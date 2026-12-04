@@ -1,0 +1,437 @@
+/* Reset, type roles and the top level grid (#app: titlebar over #shell;
+   #shell: sidebar, main, right column). Every colour, size and radius here
+   is a var() from tokens.css; nothing else supplies one. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  /* The chrome's 13 px for the whole window; transcript prose sets its
+     own 15 px (DESIGN.md "Type"). */
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hairline {
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+/* The browser's default placeholder grey is not a token. */
+::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+
+/* Unstyled, `pre`/`code`/`kbd`/`samp` fell back to the browser's own
+   generic monospace (Consolas on Windows) rather than the app's own mono
+   family. */
+pre,
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+}
+
+/* A small positioned popover menu (header.js's title/more menus set their
+   own inline position the same way): shared here so any owned module can
+   open one without repeating the box. */
+/* `--panel-line`, not `--line`: on dark `--surface` `--line` is darker than
+   the fill and draws no edge at all. */
+.menu-dropdown {
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius-overlay, var(--radius));
+  box-shadow: var(--shadow-popover);
+  padding: var(--space-1);
+  z-index: 60;
+}
+
+.menu-dropdown-row {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  border: none;
+  background: none;
+  color: var(--ink);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-dropdown-row:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.menu-dropdown-row:disabled {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+
+/* A disabled row's reason, under its label: `--ink-2` on `--surface`
+   (5.52:1 dark, 4.60:1 light). */
+.menu-row-hint {
+  display: block;
+  padding-bottom: var(--space-1);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+/* `menu.js`'s menu, the separator before a danger item, the keyboard
+   highlight and the danger row, for every menu it builds. */
+.menu-separator {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--panel-line);
+}
+
+/* Arrow keys move a highlight, as the pointer does, not the global ring. */
+.menu-dropdown-row:focus-visible {
+  box-shadow: none;
+  background: var(--surface-2);
+}
+
+.menu-dropdown-row.danger:not(:disabled) {
+  color: var(--danger);
+}
+
+/* Light `--danger` on `--surface-2` measures 4.29:1, so the Delete row's
+   hover ground is the danger tint instead (4.67 light, 4.80 dark). */
+.menu-dropdown-row.danger:hover:not(:disabled),
+.menu-dropdown-row.danger:focus-visible {
+  background: var(--danger-tint);
+}
+
+/* `rename.js`'s box, shared by a row and the header title: it fills the
+   title's place, and its padding and border hang outside the text so the
+   letters stay where the title's were. Zero specificity (`:where`), so each
+   host's own class sets its height, size and weight without an override
+   (`.session-rename-input` in sidebar.css, `.thread-title-input` in
+   header.css). */
+:where(.rename-box) {
+  display: flex;
+  min-width: 0;
+}
+
+:where(.rename-box > input) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  background: var(--field);
+  border: 1px solid var(--accent-edge);
+  border-radius: var(--radius);
+  color: var(--ink);
+  padding: 0 var(--space-1);
+  font: inherit;
+}
+
+/* The global focus ring would be clipped by the row and doubles the
+   accent border; a 2px accent edge is the focus mark instead
+   (`--accent-edge`: 3.87:1 on dark `--field`, 3.71:1 on the dark selected
+   row, 5.87:1 and 4.79:1 on light). */
+.rename-box > input:focus,
+.rename-box > input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--accent-edge);
+}
+
+/* A refused rename's reason, fixed under the box (both hosts clip their
+   overflow). `--danger` on `--surface` is the dialog error's own pair. */
+.rename-note {
+  position: fixed;
+  z-index: 950;
+  max-width: 320px;
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface);
+  color: var(--danger);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-dialog);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+#app {
+  display: grid;
+  grid-template-rows: var(--titlebar-h) 1fr;
+  height: 100vh;
+}
+
+#shell {
+  display: grid;
+  /* Codex's measured sidebar share, section 1: about a fifth of the window.
+     The right column only takes its share while `.rightcol-open` is set
+     (rightcol.js), so a session with no panel open keeps the transcript at
+     its full width. */
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+
+#shell.rightcol-open {
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--rightcol-w);
+}
+
+#shell.sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#shell.sidebar-collapsed.rightcol-open {
+  grid-template-columns: minmax(0, 1fr) var(--rightcol-w);
+}
+
+#shell.sidebar-collapsed #sidebar {
+  display: none;
+}
+
+/* Between 800 and 1000 px the column pushes the main column narrower
+   (the vendors split the width at this size). Under 800 px there is no
+   room for three columns, so the sidebar collapses and the column still
+   pushes: nothing overlays anything, every control stays where its own
+   layout put it (rounds twelve and thirteen found each overlay variant
+   covering a control: the panel close, the send disc, the servers rows). */
+@media (max-width: 799px) {
+  #shell.rightcol-open,
+  #shell.sidebar-collapsed.rightcol-open {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 40vw);
+  }
+  #shell.rightcol-open #sidebar {
+    display: none;
+  }
+}
+
+/* The right column gives up its grid track whenever #main's own
+   rendered width drops under about 560px (main-narrow.js sets
+   `.main-narrow` on `#shell`), which can happen well above the
+   window-width breakpoints below once the sidebar is also open. This wins
+   over `.rightcol-open`'s own grid-template-columns (later in source
+   order); the open column is then a drawer over #main's right edge, below
+   the header so its toggle still closes it. */
+#shell.main-narrow.rightcol-open,
+#shell.main-narrow.sidebar-collapsed.rightcol-open {
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+}
+
+#shell.main-narrow.sidebar-collapsed.rightcol-open {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* `.rightcol-open` too, so this outranks rightcol.css's own rules, which
+   come later; without it the column wrapped under the sidebar. Out of the
+   grid, the drawer never changes #main's width, so it cannot bring back
+   the swap main-narrow.js holds still. */
+#shell.main-narrow.rightcol-open {
+  position: relative;
+}
+
+#shell.main-narrow.rightcol-open #rightcol {
+  position: absolute;
+  top: var(--header-h);
+  right: 0;
+  bottom: 0;
+  width: var(--rightcol-w);
+  z-index: 25;
+  box-shadow: var(--shadow-popover);
+}
+
+/* Under 800px an open column hides the sidebar; once `.main-narrow` makes
+   the column a drawer, the sidebar comes back, rather than leaving #main
+   in the sidebar's track. */
+@media (max-width: 799px) {
+  #shell.main-narrow.rightcol-open:not(.sidebar-collapsed) #sidebar {
+    display: flex;
+  }
+}
+
+/* Narrower still (the right column collapses first, then the sidebar
+   goes to an overlay toggled from the titlebar): the window is too narrow
+   to spare a whole grid column for the sidebar without crushing the
+   transcript, so it stops taking one and instead floats above #main,
+   opened and closed by the same titlebar toggle (`app.js`'s
+   `toggleSidebar`, unchanged) that pushed it at wider sizes. `#shell` keeps
+   a single column throughout this range; nothing about the right column's
+   own rule above changes. */
+@media (max-width: 640px) {
+  #shell,
+  #shell.rightcol-open,
+  #shell.sidebar-collapsed,
+  #shell.sidebar-collapsed.rightcol-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #shell:not(.sidebar-collapsed) #sidebar {
+    position: fixed;
+    top: var(--titlebar-h);
+    bottom: 0;
+    left: 0;
+    z-index: 55;
+    width: var(--sidebar-w);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  #shell.sidebar-collapsed #sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) and (prefers-color-scheme: light) {
+  #shell:not(.sidebar-collapsed) #sidebar {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+}
+
+#main {
+  display: grid;
+  /* header, transcript, approval card, composer, status line */
+  grid-template-rows: auto 1fr auto auto auto;
+  /* One explicit column track: with the implicit `auto` track the column
+     sized itself to the transcript's min-content and overflowed its grid
+     cell by 46 px at 800 with the right column pushed open. */
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+
+#main > * {
+  min-width: 0;
+}
+
+/* The server failure banner: the one message that must be read before
+   anything else, in the wait colour, above the shell. */
+#server-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background: var(--wait);
+  color: var(--wait-ink);
+  font-size: 13px;
+}
+
+#server-banner button {
+  border: 1px solid var(--wait-ink);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--wait-ink);
+  padding: 2px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The hidden attribute wins over any display a class sets (the tasks chip's
+   inline-flex would keep a "0 background tasks" chip on screen). */
+[hidden] {
+  display: none !important;
+}
+
+/* `notice.js`'s short confirmation (Copy session ID), centred just above
+   the composer (`flash` sets `left` and `bottom` from its rect), clear of
+   every composer control; low and centred on the window when there is no
+   composer. `--ink` on `--surface` is the menus' own text pair. */
+.flash-notice {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popover);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  z-index: 80;
+  pointer-events: none;
+}
+
+/* A failure flash: --danger on --surface, 5.30:1 dark and 4.74:1 light. */
+.flash-notice.is-error {
+  color: var(--danger);
+}
+
+.flash-notice:empty {
+  display: none;
+}
+
+/* `notices.js`: what each native toast said, top right under
+   the title bar, with "Jump to it" opening its session; the menus' own
+   surface, ink and shadow. */
+.notices-list {
+  position: fixed;
+  top: calc(var(--space-4) * 3);
+  right: var(--space-4);
+  width: 320px;
+  max-width: calc(100vw - 2 * var(--space-4));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  z-index: 80;
+}
+
+.notice-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popover);
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 13px;
+}
+
+.notice-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice-item button {
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  padding: 2px var(--space-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.notice-item .notice-dismiss {
+  border-color: transparent;
+}

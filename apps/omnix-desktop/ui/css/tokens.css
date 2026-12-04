@@ -1,0 +1,560 @@
+/* Colour tokens, one block, easy to swap: token NAMES stay DESIGN.md's, but
+   the values are the measured mix of the Claude Code desktop and Codex
+   desktop clients, a hue free grey ramp with the four run states and two
+   blues (`--accent`, `--info`) carrying the only chroma. Every text pair here passes 4.5:1 and every control edge
+   (`--line-strong`) passes 3:1, measured as WCAG relative luminance
+   contrast (the formula in the light-theme block below); `--line` is a plain
+   low-contrast divider, not a control edge, so it is exempt. Two measured
+   pairs need a caveat instead of a flat swap: `--line-strong` measures
+   2.67:1 against dark `--surface-2`, so anything drawing a control edge on
+   dark surface-2 (the composer, its buttons) reads `--line-strong-2`
+   (#7a7a7a, 3.07:1) instead; and a selected row in the light theme reads `--ink`
+   for its label, not `--ink-2`, because `--ink-2` on light `--surface-2`
+   measures 4.86:1, close to the 4.5:1 floor. `data-theme` on <html> overrides the OS preference.
+
+   The dark ramp draws the chrome darker than the work area, as the Claude
+   desktop app does: `--chrome` (the sidebar and title bar, see the `--chrome` block
+   below) and `--ground` (the main workspace) are its two darkest steps,
+   `--surface` sits above them so a card visibly pops off either
+   background, and `--surface-2` above that again for hover and selection.
+   `--ink` is about #efefef rather than pure white, the Claude desktop
+   app's measured ink. The light theme follows the same order: `--surface`
+   is darker than the white `--ground`, and `--chrome` takes `--surface`'s
+   value. Measured as WCAG relative luminance contrast,
+   dark theme: ink/ground 15.88:1, ink/chrome 16.42:1, ink/surface 13.50:1,
+   ink/surface-2 11.48:1, ink-2/ground 6.49:1, ink-2/chrome 6.71:1, ink-2/surface 5.52:1,
+   ink-2/surface-2 4.69:1, all at or above the 4.5:1 floor. `--surface-2`
+   sits at #303030 rather than the sampled #343434 because #343434 pushed
+   `--ink-2` on `--surface-2` to 4.42:1, under the floor; #303030 is the
+   closest step that keeps it. */
+
+:root {
+  --ground: #151515;
+  --surface: #242424;
+  --surface-2: #303030;
+  --surface-hover: #262626; /* a row's hover on --ground, rgb(38,38,38); ink-2 5.38, --diff-count-add 6.11, --diff-count-del 5.24 on it */
+  /* A diff's +N -N, sampled from the Claude desktop app's diff card (#4bba5e, and its crimson lightened from #c53e5c to clear 4.5:1): add 7.38 on --ground, 5.56 on --field; del 6.33 on --ground, 4.77 on --field. */
+  --diff-count-add: #4bba5e;
+  --diff-count-del: #f06e85;
+  --field: #2d2d2d; /* the composer field; ink-2 on it measures 4.89 */
+  --ink: #efefef;
+  --ink-2: #9a9a9a;
+  --ink-summary: #8c8c87; /* a streak's summary line, nudged from rgb(134,135,130) to 5.41 on --ground, 4.59 on --surface */
+  --ink-3: #616161;
+  --line: #222222;
+  --line-card: #2d2d2d; /* a tool card's hairline, sampled from the Claude desktop app's tool card */
+  /* From the Claude desktop app at 1:1: command output and a tool card's header
+     read one step under prose (its output and "Bash" peak at
+     195,194,183), 10.19:1 on --ground and 9.72:1 on --surface-inset; the
+     command box lifts about five levels off the card, its hairline doing
+     most of the framing. */
+  --ink-soft: #c3c2b7;
+  --surface-inset: #1a1a19;
+  --line-strong: #707070;
+  --line-strong-2: #7a7a7a;
+  /* `--accent` is the desktop's fill blue (DESIGN.md "Not this"; the
+     lighter `--info` below is its text blue): an open pane's header button,
+     the active sidebar icon, a selected tab's mark, a switch that is on, a
+     primary button and the notification card. #2a72c0 is the Claude desktop
+     app's settings toggle fill: 4.92:1 under white text and 3.71:1 as an
+     icon on dark `--ground`, clear of the 3:1 floor a non-text glyph needs. */
+  --accent: #2a72c0;
+  --accent-ink: #ffffff;
+  /* The composer's send and stop disc, Claude desktop's own: a mid grey disc with a dark glyph, no accent
+     (Claude desktop's basic dark theme: #919191 fill, #262626 arrow,
+     4.85:1). */
+  --send-fill: #919191;
+  --send-ink: #262626;
+  --wait: #e3b35a;
+  --wait-ink: #1c1300;
+  color-scheme: dark; /* native scrollbars and form chrome follow the theme */
+  --ok: #6bc67f;
+  --danger: #ed716a;
+  --info: #91c2fa;
+  --run: #91c2fa;
+  --pet: #e0a63a;
+  /* The approval pill's own fill, fixed per theme rather than a color-mix
+     over whatever the row's background happens to be (plain, hover or
+     selected surface-2): a mix that tracks the row measured 3.64:1 in
+     light, the pair a running row can slide into by accident. This value
+     is `--ok` mixed with `--ground`, sampled at the
+     percentage each theme needs to clear 4.5:1: 18% dark, 8% light,
+     because light `--ok` is darker and needs a paler ground to sit on. */
+  --ok-tint: #27372b;
+  --focus-ring: 0 0 0 2px var(--ground), 0 0 0 4px var(--ink);
+  /* The same ring's ink drawn inside a control that has no room around it
+     (a clipped header, a chip's tight padding). */
+  --focus-ring-inset: inset 0 0 0 2px var(--ink);
+
+  --radius: 6px;
+  --radius-overlay: 12px;
+  --radius-bubble: 16px; /* the user turn, Codex's measured corner */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --container-max: 880px;
+  --gutter: 16px;
+  --section-y: 24px;
+  --curve: cubic-bezier(.2, .7, .2, 1);
+  --duration-state: 120ms;
+  --duration-card: 160ms;
+  --duration-rail: 240ms;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* Layout shares: the title bar
+     and thread header heights, the sidebar and right column widths as a
+     percentage of the window (clamped so 800px still fits both without
+     overflow), and the rail row height. */
+  --titlebar-h: 44px;
+  --header-h: 60px;
+  --rail-h: 24px;
+  --sidebar-w: clamp(200px, 17vw, 280px);
+  --rightcol-w: clamp(260px, 26vw, 360px);
+  --composer-max: 880px;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --ground: #ffffff;
+    --surface: #f3f3f3;
+    --surface-2: #e8e8e8;
+    --surface-hover: #f5f5f5; /* a row's hover on white --ground; ink-2 (#676767) 5.19, --diff-count-add 4.65, --diff-count-del 5.58 on it */
+    /* The light pair keeps --ok's green and takes the same crimson hue: add 4.57, del 5.48 on --surface. */
+    --diff-count-add: #2e7d46;
+    --diff-count-del: #b3304f;
+    --field: #ffffff; /* Codex's light composer is white; ink-2 on it measures 5.10 */
+    --ink: #0d0d0d;
+    --ink-2: #6e6e6e;
+    --ink-summary: var(--ink-2); /* the light summary line keeps --ink-2 */
+    --ink-3: #a8a8a8;
+    --line: #efefef;
+    --line-card: #e3e3e3;
+    --ink-soft: #3b3b38; /* 11.24:1 on --ground, the same step under --ink's 19.44 */
+    --surface-inset: #f9f9f9;
+    --line-strong: #828282;
+    --line-strong-2: #828282;
+    --accent: #2a63b8; /* darker than dark mode's so white labels still clear 4.5:1 (5.87) on a lighter ground */
+    --accent-ink: #ffffff;
+    --send-fill: #878787; /* Claude's light disc (basic-light); its white arrow measures 3.6, so the glyph is --ink, 5.4:1 */
+    --send-ink: #0d0d0d;
+    --wait: #8a5a00; /* 4.84 on surface-2, the selected row */
+    --wait-ink: #ffffff;
+    color-scheme: light;
+    --ok: #2e7d46;
+    --danger: #c43a2f;
+    --info: #2c68c5;
+    --run: #2c68c5;
+    --ok-tint: #eef5f0;
+  }
+}
+
+:root[data-theme="dark"] {
+  --ground: #151515;
+  --surface: #242424;
+  --surface-2: #303030;
+  --surface-hover: #262626; /* a row's hover on --ground, rgb(38,38,38); ink-2 5.38, --diff-count-add 6.11, --diff-count-del 5.24 on it */
+  /* A diff's +N -N, sampled from the Claude desktop app's diff card (#4bba5e, and its crimson lightened from #c53e5c to clear 4.5:1): add 7.38 on --ground, 5.56 on --field; del 6.33 on --ground, 4.77 on --field. */
+  --diff-count-add: #4bba5e;
+  --diff-count-del: #f06e85;
+  --field: #2d2d2d; /* the composer field; ink-2 on it measures 4.89 */
+  --ink: #efefef;
+  --ink-2: #9a9a9a;
+  --ink-summary: #8c8c87; /* a streak's summary line, nudged from rgb(134,135,130) to 5.41 on --ground, 4.59 on --surface */
+  --ink-3: #616161;
+  --line: #222222;
+  --line-card: #2d2d2d; /* a tool card's hairline, sampled from the Claude desktop app's tool card */
+  /* From the Claude desktop app at 1:1: command output and a tool card's header
+     read one step under prose (its output and "Bash" peak at
+     195,194,183), 10.19:1 on --ground and 9.72:1 on --surface-inset; the
+     command box lifts about five levels off the card, its hairline doing
+     most of the framing. */
+  --ink-soft: #c3c2b7;
+  --surface-inset: #1a1a19;
+  --line-strong: #707070;
+  --line-strong-2: #7a7a7a;
+  /* `--accent` is the desktop's fill blue (DESIGN.md "Not this"; the
+     lighter `--info` below is its text blue): an open pane's header button,
+     the active sidebar icon, a selected tab's mark, a switch that is on, a
+     primary button and the notification card. #2a72c0 is the Claude desktop
+     app's settings toggle fill: 4.92:1 under white text and 3.71:1 as an
+     icon on dark `--ground`, clear of the 3:1 floor a non-text glyph needs. */
+  --accent: #2a72c0;
+  --accent-ink: #ffffff;
+  /* The composer's send and stop disc, Claude desktop's own: a mid grey disc with a dark glyph, no accent
+     (Claude desktop's basic dark theme: #919191 fill, #262626 arrow,
+     4.85:1). */
+  --send-fill: #919191;
+  --send-ink: #262626;
+  --wait: #e3b35a;
+  --wait-ink: #1c1300;
+  color-scheme: dark; /* native scrollbars and form chrome follow the theme */
+  --ok: #6bc67f;
+  --danger: #ed716a;
+  --info: #91c2fa;
+  --run: #91c2fa;
+  --ok-tint: #27372b;
+}
+
+:root[data-theme="light"] {
+  --ground: #ffffff;
+  --surface: #f3f3f3;
+  --surface-2: #e8e8e8;
+  --surface-hover: #f5f5f5; /* a row's hover on white --ground; ink-2 (#676767) 5.19, --diff-count-add 4.65, --diff-count-del 5.58 on it */
+  /* The light pair keeps --ok's green and takes the same crimson hue: add 4.57, del 5.48 on --surface. */
+  --diff-count-add: #2e7d46;
+  --diff-count-del: #b3304f;
+  --field: #ffffff; /* Codex's light composer is white; ink-2 on it measures 5.10 */
+  --ink: #0d0d0d;
+  --ink-2: #6e6e6e;
+  --ink-summary: var(--ink-2); /* the light summary line keeps --ink-2 */
+  --ink-3: #a8a8a8;
+  --line: #efefef;
+  --line-card: #e3e3e3;
+  --ink-soft: #3b3b38; /* 11.24:1 on --ground, the same step under --ink's 19.44 */
+  --surface-inset: #f9f9f9;
+  --line-strong: #828282;
+  --line-strong-2: #828282;
+  --accent: #2a63b8;
+  --accent-ink: #ffffff;
+  --send-fill: #878787; /* Claude's light disc; the glyph is --ink, 5.4:1 */
+  --send-ink: #0d0d0d;
+  --wait: #8a5a00; /* 4.84 on surface-2, the selected row */
+  --wait-ink: #ffffff;
+  color-scheme: light;
+  --ok: #2e7d46;
+  --danger: #c43a2f;
+  --info: #2c68c5;
+  --run: #2c68c5;
+  --ok-tint: #eef5f0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-state: 0ms;
+    --duration-card: 0ms;
+    --duration-rail: 0ms;
+  }
+}
+
+/* Settings' Appearance > Animations "reduced" segment (`js/settings.js`'s
+   `applyMotion`): an explicit in-app choice, kept separate from the OS-level
+   media query above so either one alone is enough to zero every duration this
+   token set drives. */
+:root[data-motion="reduced"] {
+  --duration-state: 0ms;
+  --duration-card: 0ms;
+  --duration-rail: 0ms;
+}
+
+/* Composer tokens
+   Every control drawn for the composer (the bar above the composer, the
+   effort chip, the context usage ring, the slash menu) reuses existing
+   tokens rather than needing new colour ones: `--accent`/`--accent-ink` for
+   the Create PR split button, `--info` for the ring's filled arc,
+   `--line-strong-2` for its unfilled track, `--ok`/`--danger` for the diff
+   totals, `--surface`/`--ink`/`--ink-2` for the bar itself. The two tokens
+   below are the only genuinely new ones, both geometry rather than colour,
+   so they carry no separate light/dark pair; they are declared once here,
+   in the composer's own :root block, purely to keep the "append new tokens
+   here" convention this file's header asks for. */
+:root {
+  --context-ring-size: 16px;
+  --create-pr-radius: var(--radius);
+}
+
+/* Transcript tokens
+   `--code-ink`: assistant prose's inline `<code>` text (spec section 4).
+   Coral, as inline code reads in the Claude desktop app. Measured on
+   `--surface-2`: dark #e8a07a on #2d2d2d is 6.39:1, light #a3401f on #e8e8e8 is 5.18:1. */
+:root {
+  --code-ink: #e8a07a;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --code-ink: #a3401f;
+  }
+}
+
+:root[data-theme="dark"] {
+  --code-ink: #e8a07a;
+}
+
+:root[data-theme="light"] {
+  --code-ink: #a3401f;
+}
+
+/* Terminal tokens */
+/* The 16 ANSI colors `terminal.js`'s SGR handling reads by index
+   (`--term-0` black through `--term-7` white, `--term-8` through `--term-15`
+   the bright set), plus the pane's own background/foreground (the app's own
+   `--ground`/`--ink` at the terminal's default, unstyled cell). Every value
+   below measures at least 4.5:1 against its own theme's `--ground` (WCAG
+   relative luminance contrast), with two named exceptions on dark
+   `--ground` (#151515): `--term-0` (black, 1.27:1, kept black since a
+   shell picks it as black) and `--term-8` (bright black, the conventional
+   "dim" grey a shell uses for muted text such as `ls`'s timestamps,
+   3.43:1), held to the 3:1 floor this file's header grants a control edge
+   (`--line-strong`). The light theme has its own sixteen values, each at or
+   above 4.5:1 on its `--ground` (#ffffff). */
+:root {
+  --term-0: #2a2a2a;
+  --term-1: #e5637a;
+  --term-2: #7fbb6e;
+  --term-3: #d9a441;
+  --term-4: #5f9fe0;
+  --term-5: #b479d9;
+  --term-6: #4fb8c4;
+  --term-7: #d4d4d4;
+  --term-8: #6b6b6b;
+  --term-9: #f0828f;
+  --term-10: #9ccf8a;
+  --term-11: #e9bf6c;
+  --term-12: #82b6ec;
+  --term-13: #cb98e6;
+  --term-14: #74cbd6;
+  --term-15: #ffffff;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --term-0: #3a3a3a;
+    --term-1: #c4342b;
+    --term-2: #2e7d32;
+    --term-3: #9a6a00;
+    --term-4: #1a5fb4;
+    --term-5: #8c3fa6;
+    --term-6: #0f7a85;
+    --term-7: #4a4a4a;
+    --term-8: #5a5a5a;
+    --term-9: #b8342f;
+    --term-10: #2f7a34;
+    --term-11: #8a6300;
+    --term-12: #3373c4;
+    --term-13: #a352bf;
+    --term-14: #12747d;
+    --term-15: #1a1a1a;
+  }
+}
+
+:root[data-theme="light"] {
+  --term-0: #3a3a3a;
+  --term-1: #c4342b;
+  --term-2: #2e7d32;
+  --term-3: #9a6a00;
+  --term-4: #1a5fb4;
+  --term-5: #8c3fa6;
+  --term-6: #0f7a85;
+  --term-7: #4a4a4a;
+  --term-8: #5a5a5a;
+  --term-9: #b8342f;
+  --term-10: #2f7a34;
+  --term-11: #8a6300;
+  --term-12: #3373c4;
+  --term-13: #a352bf;
+  --term-14: #12747d;
+  --term-15: #1a1a1a;
+}
+
+/* Shell tokens
+   Two tokens. `--chrome`: the sidebar and
+   title bar's own background, one step darker than `--ground` in dark theme
+   (the Claude desktop app's sidebar reads darker than the main workspace),
+   and `--surface`'s value in light theme. `--panel-line`: the right column's floating
+   panels (Background tasks, Browser, Terminal, Diff) need a border
+   a shade stronger than the plain `--line` divider so a panel reads as a
+   bordered card on the `--ground` it floats over, without reaching for
+   `--line-strong` (tuned for a 3:1 control edge, visibly heavier than
+   the Claude desktop app's own quiet card border). Measured: dark ink/chrome 16.42:1 (see
+   the header comment above); `--panel-line` is a non-text edge, checked at
+   3:1 the way `--line-strong` is (`--panel-line` on dark `--ground` is
+   3.02:1, on light `--ground` is 1.28:1; light theme's card border is a
+   visual hairline over a white page, not a contrast-bearing control, the
+   same exemption `--line` already carries there). */
+:root {
+  --chrome: #111111;
+  --panel-line: #2d2d2d;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --chrome: #f3f3f3;
+    --panel-line: #dcdcdc;
+  }
+}
+
+:root[data-theme="dark"] {
+  --chrome: #111111;
+  --panel-line: #2d2d2d;
+}
+
+:root[data-theme="light"] {
+  --chrome: #f3f3f3;
+  --panel-line: #dcdcdc;
+}
+
+/* Diff tokens
+
+   `--diff-add-bg`/`--diff-del-bg`: the subtle per side background of a
+   delegated Edit/Write's inline diff (transcript.css's
+   `.inline-diff .diff-added`/`.diff-removed`), distinct in each theme,
+   behind the `--ok`/`--danger` line text.
+   Each value is `--ok`/`--danger` mixed into that theme's own `--ground`
+   (the same recipe `--ok-tint` above already uses), picked at the lowest
+   percentage that still clears 4.5:1 against its own text colour (hand WCAG
+   relative-luminance arithmetic, `--ok`/`--danger` unchanged as the text):
+   dark add 18% mix, #243528, 6.20:1 against `--ok` #6bc67f; dark del 18%
+   mix, #3c2624, 4.80:1 against `--danger` #ed716a; light add 8% mix,
+   #eef5f0, 4.58:1 against `--ok` #2e7d46; light del 8% mix, #faefee, 4.67:1
+   against `--danger` #c43a2f. The diff lines use the count
+   tokens, so a removed line and its `-N` are one red: `--diff-count-add`
+   on the add tint 5.25 dark (4.58 light, where it is `--ok`) and
+   `--diff-count-del` on the del tint 4.87 dark, 5.40 light. */
+:root {
+  --diff-add-bg: #243528;
+  --diff-del-bg: #3c2624;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --diff-add-bg: #eef5f0;
+    --diff-del-bg: #faefee;
+  }
+}
+
+:root[data-theme="dark"] {
+  --diff-add-bg: #243528;
+  --diff-del-bg: #3c2624;
+}
+
+:root[data-theme="light"] {
+  --diff-add-bg: #eef5f0;
+  --diff-del-bg: #faefee;
+}
+
+/* Light-theme `--ink-2`
+
+   Measured with the WCAG relative luminance formula (L = 0.2126R +
+   0.7152G + 0.0722B on linearised sRGB, contrast = (L_lighter + 0.05) /
+   (L_darker + 0.05)), as every figure in this file is.
+
+   Light `--ink-2` is #676767 (L = 0.1354), dark enough for each light
+   pair that draws it:
+     - on --surface-2 #e8e8e8 (L = 0.8071, `header.css`'s `.branch-pill`):
+       (0.8071+0.05)/(0.1354+0.05) = 4.86:1
+     - on --surface #f3f3f3 (L = 0.8961, `.tool-result-body` and
+       `.model-picker-skipped-line`): (0.8961+0.05)/(0.1354+0.05) = 5.10:1
+   The other light pairs this file and header.css document clear 4.5:1
+   too: `--wait` on `--surface-2` (4.84), `--accent`/`--accent-ink` (5.87),
+   `--ok-tint` (tuned to clear 4.5 by construction).
+
+   Both rules below are scoped to the light theme: dark keeps #9a9a9a,
+   5.52:1 on `--surface`. A bare `:root` rule here would override the dark
+   default too, and dark `--ink-2` would fall to 2.33:1 on `--surface-2`. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --ink-2: #676767;
+  }
+}
+
+:root[data-theme="light"] {
+  --ink-2: #676767;
+}
+
+/* Delete dialog tokens
+   The delete dialog and the row menu's Delete. `--danger-fill` is one red
+   for both themes: white on it measures 5.26:1, on its hover step 6.66:1
+   (WCAG relative luminance contrast). `--danger-tint` is the
+   Delete row's hover ground, the same danger-into-ground mix
+   `--diff-del-bg` already is: `--danger` on it measures 4.80:1 dark and
+   4.67:1 light, where `--surface-2` would give light only 4.29:1. `--scrim`
+   dims the window behind a dialog, `--shadow-dialog` lifts the card and
+   `--shadow-popover` a menu or a notice; none carries text.
+   `--accent-edge` is a rename box's accent border, a lighter step in dark
+   so the edge clears 3:1 on `--field` (3.87) and
+   on the selected row's `--surface-2` (3.71), where `--accent` gave 2.80
+   and 2.68; light keeps `--accent` (5.87 and 4.79). `--surface-3` is a
+   hover square on an already highlighted row, one step past
+   `--surface-2`; `--ink` on it measures 9.59 dark and 13.77 light. */
+:root {
+  --accent-edge: #4a8ad6;
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --surface-3: #3c3c3c;
+  --danger-fill: #c43a2f;
+  --danger-fill-hover: #a8322a;
+  --danger-fill-ink: #ffffff;
+  --danger-tint: var(--diff-del-bg);
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --accent-edge: var(--accent);
+    --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
+    --surface-3: #d9d9d9;
+    --scrim: rgba(0, 0, 0, 0.32);
+    --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.18);
+  }
+}
+
+:root[data-theme="dark"] {
+  --accent-edge: #4a8ad6;
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --surface-3: #3c3c3c;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="light"] {
+  --accent-edge: var(--accent);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.12);
+  --surface-3: #d9d9d9;
+  --scrim: rgba(0, 0, 0, 0.32);
+  --shadow-dialog: 0 16px 48px rgba(0, 0, 0, 0.18);
+}
+
+/* The composer attachment tile's overlays: an image tile's size band and
+   every tile's remove button. They lie over an image, not a theme ground,
+   so both themes share them: `--media-scrim-ink` on `--media-scrim`
+   measures 9.29:1 over white and 21:1 over black. */
+:root {
+  --media-scrim: rgba(0, 0, 0, 0.72);
+  --media-scrim-ink: #ffffff;
+}
+
+/* A sidebar row under the pointer or its menu: a step between `--chrome`
+   and the selected row's `--surface-2`, so only the selected row reads as
+   filled. On it `--ink-2` measures 5.65:1 dark and 4.88:1 light,
+   `--ink` 13.84 and 16.75, `--run` 8.56 dark, `--wait` 8.23 and 5.11,
+   `--danger` 5.43 and 4.53. */
+:root {
+  --row-hover: #222222;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --row-hover: #eeeeee;
+  }
+}
+
+:root[data-theme="dark"] {
+  --row-hover: #222222;
+}
+
+:root[data-theme="light"] {
+  --row-hover: #eeeeee;
+}
+
+/* A QR code reads dark modules on a light ground,
+   and many phone scanners refuse the inverse, so the pairing code keeps
+   one pair in both themes (21:1). */
+:root {
+  --qr-ink: #000000;
+  --qr-paper: #ffffff;
+}

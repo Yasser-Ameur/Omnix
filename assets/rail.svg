@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Omnix rail: one request, three candidates, one answered">
+  <!-- The request enters from the left as one line. -->
+  <path d="M3 16H11" stroke-width="2.5"/>
+  <!-- The route fans into three candidates. The two that were skipped end at a dot. -->
+  <path d="M11 16C14 16 14 8 17 8H20" stroke-width="1.25"/>
+  <circle cx="21.5" cy="8" r="1.25" fill="currentColor" stroke="none"/>
+  <path d="M11 16C14 16 14 24 17 24H20" stroke-width="1.25"/>
+  <circle cx="21.5" cy="24" r="1.25" fill="currentColor" stroke="none"/>
+  <!-- The candidate that answered continues to the right as the only solid line. -->
+  <path d="M11 16H29" stroke-width="2.5"/>
+</svg>

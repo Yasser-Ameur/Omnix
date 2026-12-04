@@ -1,0 +1,11 @@
+[
+  {"name": "past the time", "row": {"resume_warn_at": 1000, "capability": "default", "cwd": "/w"}, "now": 1001, "warns": true, "fresh": {"capability": "default", "cwd": "/w"}},
+  {"name": "before the time", "row": {"resume_warn_at": 1000, "capability": "default", "cwd": "/w"}, "now": 999, "warns": false, "fresh": null},
+  {"name": "exactly at the time", "row": {"resume_warn_at": 1000, "capability": "default", "cwd": "/w"}, "now": 1000, "warns": false, "fresh": null},
+  {"name": "the server sent null", "row": {"resume_warn_at": null, "capability": "default", "cwd": "/w"}, "now": 5000, "warns": false, "fresh": null},
+  {"name": "an old server sent no field", "row": {"capability": "default", "cwd": "/w"}, "now": 5000, "warns": false, "fresh": null},
+  {"name": "no row known yet", "row": null, "now": 5000, "warns": false, "fresh": null},
+  {"name": "a named route and no folder", "row": {"resume_warn_at": 10, "capability": "deep", "cwd": null}, "now": 11, "warns": true, "fresh": {"capability": "deep", "cwd": null}},
+  {"name": "the placeholder route reads default", "row": {"resume_warn_at": 10, "capability": "?", "cwd": "/x"}, "now": 11, "warns": true, "fresh": {"capability": "default", "cwd": "/x"}},
+  {"name": "a row without a route reads default", "row": {"resume_warn_at": 10, "cwd": "/x"}, "now": 11, "warns": true, "fresh": {"capability": "default", "cwd": "/x"}}
+]

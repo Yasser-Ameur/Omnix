@@ -1,0 +1,6 @@
+{
+  "id": "hello",
+  "script": "plugin.js",
+  "style": "plugin.css",
+  "icon": "assets/icon.svg"
+}
