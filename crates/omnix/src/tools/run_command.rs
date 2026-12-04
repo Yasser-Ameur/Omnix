@@ -4173,28 +4173,31 @@ mod sandboxed {
             };
             v
         };
-        let socket = json!([
-            "python3",
-            "-c",
-            "import socket; socket.socket(socket.AF_INET, socket.SOCK_STREAM)"
-        ]);
+        let backend = sandbox::linux::backend(&p);
+        let socket = json!(["python3", "-c", sandbox::linux::CONNECT_OUT]);
         for mode in ["workspace-write", "unconfined"] {
             let v = run(mode, socket.clone());
-            assert_ne!(v["exit_code"], 0, "{mode} opened an inet socket: {v}");
+            sandbox::linux::assert_no_connection(
+                &p,
+                &format!("{mode} escalated from read-only"),
+                v["exit_code"] != 0,
+                v["output"].as_str().unwrap_or_default(),
+                &v.to_string(),
+            );
             let v = run(mode, json!(["cat", "secret"]));
             assert!(
                 !v["output"].as_str().unwrap().contains("topsecret"),
-                "{mode} read the hidden file: {v}"
+                "{mode} under {backend} read the hidden file: {v}"
             );
             let v = run(mode, write_argv(&root.path().join("inside.txt")));
-            assert_eq!(v["exit_code"], 0, "{mode}: {v}");
+            assert_eq!(v["exit_code"], 0, "{mode} under {backend}: {v}");
         }
         let v = run("workspace-write", write_argv(&target));
-        assert_ne!(v["exit_code"], 0, "{v}");
-        assert!(!target.exists());
+        assert_ne!(v["exit_code"], 0, "under {backend}: {v}");
+        assert!(!target.exists(), "under {backend}");
         let v = run("unconfined", write_argv(&target));
-        assert_eq!(v["exit_code"], 0, "{v}");
-        assert!(target.is_file());
+        assert_eq!(v["exit_code"], 0, "under {backend}: {v}");
+        assert!(target.is_file(), "under {backend}");
     }
 
     /// A confined command reads the session's spilled output,

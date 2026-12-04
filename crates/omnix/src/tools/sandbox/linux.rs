@@ -157,6 +157,50 @@ fn bwrap_for(policy: &Policy) -> Option<&'static Path> {
         .filter(|b| !is_within(&policy.root, b))
 }
 
+/// The backend that runs a command under `policy` here, named with what
+/// the probe found, for a test's assertion message.
+#[cfg(test)]
+pub(crate) fn backend(policy: &Policy) -> String {
+    let p = probe();
+    let name = if bwrap_for(policy).is_some() {
+        "bubblewrap"
+    } else {
+        "Landlock plus seccomp"
+    };
+    format!(
+        "{name} (probe: bwrap {:?}, Landlock ABI {:?})",
+        p.bwrap, p.landlock
+    )
+}
+
+/// A Python line that opens an inet socket and connects it out.
+#[cfg(test)]
+pub(crate) const CONNECT_OUT: &str = "import socket; s = socket.socket(socket.AF_INET, socket.SOCK_STREAM); s.settimeout(3); s.connect(('1.1.1.1', 53))";
+
+/// Panics unless [`CONNECT_OUT`] under `policy` failed the way its backend
+/// refuses it: bwrap's empty network namespace has no route, so the socket
+/// opens and the connect fails; Landlock's seccomp filter refuses the socket
+/// itself. `shown` is the command's status, stdout and stderr.
+#[cfg(test)]
+pub(crate) fn assert_no_connection(
+    policy: &Policy,
+    what: &str,
+    failed: bool,
+    stderr: &str,
+    shown: &str,
+) {
+    let expected = if bwrap_for(policy).is_some() {
+        "Network is unreachable"
+    } else {
+        "Operation not permitted"
+    };
+    assert!(
+        failed && stderr.contains(expected),
+        "{what} under {}: expected a failure saying `{expected}`; {shown}",
+        backend(policy)
+    );
+}
+
 /// Whether the network filter exists for this architecture.
 const HAS_NET_FILTER: bool = cfg!(any(target_arch = "x86_64", target_arch = "aarch64"));
 
@@ -777,23 +821,30 @@ mod tests {
         }
         let (root, home) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
         let p = policy(Mode::ReadOnly, root.path(), home.path());
-        let argv = [
+        let argv = ["python3".to_string(), "-c".into(), CONNECT_OUT.into()];
+        let (mut cmd, _c) = super::super::command(&p, &argv).unwrap();
+        let out = cmd.output().unwrap();
+        assert_no_connection(
+            &p,
+            "read-only",
+            !out.status.success(),
+            &String::from_utf8_lossy(&out.stderr),
+            &format!("{out:?}"),
+        );
+        // Opening a socket needs no route, so this holds on a runner with
+        // no network too.
+        let open = [
             "python3".to_string(),
             "-c".into(),
             "import socket; socket.socket(socket.AF_INET, socket.SOCK_STREAM)".into(),
         ];
-        let (mut cmd, _c) = super::super::command(&p, &argv).unwrap();
-        let out = cmd.output().unwrap();
-        assert!(!out.status.success());
-        assert!(
-            String::from_utf8_lossy(&out.stderr).contains("not permitted"),
-            "{out:?}"
-        );
         let ws = p.with_mode(Mode::WorkspaceWrite);
-        let (mut cmd, _c) = super::super::command(&ws, &argv).unwrap();
+        let (mut cmd, _c) = super::super::command(&ws, &open).unwrap();
+        let out = cmd.output().unwrap();
         assert!(
-            cmd.output().unwrap().status.success(),
-            "workspace-write keeps the network"
+            out.status.success(),
+            "workspace-write under {} did not keep the network: {out:?}",
+            backend(&ws)
         );
     }
 
@@ -829,7 +880,7 @@ mod tests {
     }
 
     #[test]
-    fn an_escalated_landlock_command_still_cannot_connect_out_nor_read_a_hidden_file() {
+    fn an_escalated_command_still_cannot_connect_out_nor_read_a_hidden_file() {
         if probe().bwrap.is_none() && landlock().is_none() {
             eprintln!("skipping: neither bwrap nor Landlock runs here");
             return;
@@ -855,37 +906,41 @@ mod tests {
             drop(confined);
             out
         };
-        let socket = [
-            "python3",
-            "-c",
-            "import socket; socket.socket(socket.AF_INET, socket.SOCK_STREAM)",
-        ];
         for call in [Mode::WorkspaceWrite, Mode::Unconfined] {
-            assert!(
-                !run(call, &socket).status.success(),
-                "{call:?} connected out"
+            let out = run(call, &["python3", "-c", CONNECT_OUT]);
+            assert_no_connection(
+                &p,
+                &format!("{call:?} escalated from read-only"),
+                !out.status.success(),
+                &String::from_utf8_lossy(&out.stderr),
+                &format!("{out:?}"),
             );
             let read = run(call, &["cat", "secret"]);
             assert!(
                 !String::from_utf8_lossy(&read.stdout).contains("topsecret"),
-                "{call:?} read the hidden file"
+                "{call:?} under {} read the hidden file: {read:?}",
+                backend(&p)
             );
+            let out = run(call, &["sh", "-c", "echo w > inside"]);
             assert!(
-                run(call, &["sh", "-c", "echo w > inside"]).status.success(),
-                "{call:?} could not write the folder"
+                out.status.success(),
+                "{call:?} under {} could not write the folder: {out:?}",
+                backend(&p)
             );
         }
         let target = outside.path().join("wide");
         let write = format!("echo w > '{}'", target.display());
+        let out = run(Mode::WorkspaceWrite, &["sh", "-c", &write]);
         assert!(
-            !run(Mode::WorkspaceWrite, &["sh", "-c", &write])
-                .status
-                .success()
+            !out.status.success(),
+            "WorkspaceWrite under {} wrote outside the folder: {out:?}",
+            backend(&p)
         );
+        let out = run(Mode::Unconfined, &["sh", "-c", &write]);
         assert!(
-            run(Mode::Unconfined, &["sh", "-c", &write])
-                .status
-                .success()
+            out.status.success(),
+            "Unconfined under {} could not write outside the folder: {out:?}",
+            backend(&p)
         );
         assert!(target.is_file());
     }
