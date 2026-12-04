@@ -6814,6 +6814,11 @@ fn git_in(dir: &Path, args: &[&str]) -> String {
 fn committed_repo(files: &[(&str, &str)]) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     git_in(dir.path(), &["init", "-q"]);
+    // The server commits a worktree's changes as the repository's user, so
+    // the repository names one: a machine with no git identity of its own
+    // (a CI runner) refuses a commit otherwise.
+    git_in(dir.path(), &["config", "user.name", "t"]);
+    git_in(dir.path(), &["config", "user.email", "t@t"]);
     for (name, text) in files {
         std::fs::write(dir.path().join(name), text).unwrap();
     }
