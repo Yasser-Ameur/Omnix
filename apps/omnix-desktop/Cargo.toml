@@ -29,8 +29,11 @@ tauri-plugin-notification = "2"
 tauri-plugin-global-shortcut = "2"
 # The updater's default `rustls-tls` only adds rustls'
 # `ring` provider beside the aws-lc one reqwest's `rustls` (below) builds;
-# the updater's client takes reqwest's TLS either way.
-tauri-plugin-updater = { version = "2", default-features = false, features = ["system-proxy", "zip"] }
+# the updater's client takes reqwest's TLS either way. Its `zip` feature
+# unpacks a downloaded update, and the app only checks for one
+# (`desk::check_update`), so it is left out, and with it the zip 4 the
+# updater requires, which has published advisories.
+tauri-plugin-updater = { version = "2", default-features = false, features = ["system-proxy"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
 anyhow = "1.0.104"

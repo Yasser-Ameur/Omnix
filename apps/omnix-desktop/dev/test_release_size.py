@@ -86,5 +86,7 @@ def test_the_updater_takes_tls_from_reqwest_not_a_second_provider():
     # the updater's client still speaks TLS through reqwest's `rustls`.
     dep = desktop_dependency("tauri-plugin-updater")
     assert dep.get("default-features") is False
-    assert set(dep.get("features", [])) == {"system-proxy", "zip"}
+    # Its `zip` feature only unpacks a downloaded update, which the app
+    # never installs, and brings in a zip 4 with published advisories.
+    assert set(dep.get("features", [])) == {"system-proxy"}
     assert "rustls" in desktop_dependency("reqwest").get("features", [])
