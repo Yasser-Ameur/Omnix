@@ -1,0 +1,10 @@
+# the model here is a scripted stand-in
+$ omnix run --tools "What does notes.txt say?"
+tool: read_file path: notes.txt
+Hello from the scripted model.
+...
+cost: free
+run: 6b1274da006c4dc8
+$ omnix runs 6b1274da006c4dc8 --replay
+read_file: matched
+turn 1: free

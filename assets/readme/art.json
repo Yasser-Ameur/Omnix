@@ -1,0 +1,4 @@
+{"name":"Omnix","tagline":"A coding agent you run with your own keys or models.","mark":"mark.svg",
+"themes":{"dark":{"panel":"#101112","glow":"#4a3916","edge":"#33353a","body":"#17181a","text":"#e7e3da","dim":"#8e8a82","accent":"#e0a63a"},"light":{"panel":"#f4f1ea","glow":"#f2dca6","edge":"#d9d4c9","body":"#ffffff","text":"#111111","dim":"#6b675f","accent":"#8a5a00"}},
+"hero":{"height":704,"items":[{"type":"window","src":"hero-{theme}@2x.png","x":284,"y":44,"w":956,"h":574,"bar":"Omnix desktop"},{"type":"terminal","src":"run.txt","x":36,"y":364,"w":490,"size":16,"bar":"terminal"}]},
+"social":{"top":150,"items":[{"type":"window","src":"hero-dark@2x.png","x":660,"y":90,"w":900,"bar":"Omnix desktop"}]}}
