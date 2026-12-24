@@ -155,6 +155,10 @@ test('lets the rest through', async () => {
   expect(out.deny).toBeUndefined()
 })
 test('a failing one', () => { expect(1).toBe(2) })
+test('a job that throws on the way is dropped', async () => {
+  queueMicrotask(() => { throw new Error('job') })
+  await null
+})
 "#,
         );
         let outcomes = run(dir.path()).unwrap();
@@ -172,6 +176,6 @@ test('a failing one', () => { expect(1).toBe(2) })
             text.contains("FAIL tests/guard.test.ts: a failing one: expected 1 to be 2"),
             "{text}"
         );
-        assert!(text.contains("2 passed, 1 failed"), "{text}");
+        assert!(text.contains("3 passed, 1 failed"), "{text}");
     }
 }

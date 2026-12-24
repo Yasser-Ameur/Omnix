@@ -188,6 +188,55 @@ fn a_busy_hook_is_stopped_by_the_budget() {
     );
 }
 
+/// Runs `hook` as a `tool.call` hook expected to fail with `error`, and the
+/// call to run all the same.
+fn assert_hook_fails(hook: &str, error: &str) {
+    let module = format!("export const register = on => {{ on('tool.call', {hook}) }}");
+    let set = start(&[("greedy", &module)], TEN_SECONDS);
+    let calls = Arc::new(AtomicUsize::new(0));
+    let out = set
+        .host
+        .dispatch("tool.call", bash(), &scope(), &mut core(&calls))
+        .unwrap();
+    assert_eq!(out["result"], "ran", "{out}");
+    let want = format!("greedy: tool.call hook failed: threw {error}");
+    let lines = set.lines();
+    assert!(lines.iter().any(|l| l.starts_with(&want)), "{lines:?}");
+}
+
+#[test]
+fn a_hook_over_the_memory_limit_is_refused_the_memory() {
+    assert_hook_fails(
+        "($, e) => ({ deny: `got ${new ArrayBuffer(128 * 1024 * 1024).byteLength}` })",
+        "InternalError: out of memory",
+    );
+}
+
+#[test]
+fn a_hook_that_recurses_forever_is_stopped_by_the_stack_limit() {
+    assert_hook_fails(
+        "($, e) => { const down = () => 1 + down(); return down() }",
+        "RangeError: Maximum call stack size exceeded",
+    );
+}
+
+#[test]
+fn a_job_that_throws_does_not_stop_the_jobs_behind_it() {
+    let set = start(
+        &[(
+            "guard",
+            "export const register = on => { on('tool.call', async ($, e, next) => { queueMicrotask(() => { throw new Error('job') }); await null; return { deny: 'after' } }) }",
+        )],
+        TEN_SECONDS,
+    );
+    let calls = Arc::new(AtomicUsize::new(0));
+    let out = set
+        .host
+        .dispatch("tool.call", bash(), &scope(), &mut core(&calls))
+        .unwrap();
+    assert_eq!(out, json!({"deny": "after"}), "{:?}", set.lines());
+}
+
 #[test]
 fn next_without_an_event_rejects_naming_the_hook() {
     let set = start(

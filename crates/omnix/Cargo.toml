@@ -54,7 +54,7 @@ sha2.workspace = true
 # module loader); oxc turns a mod's `.ts`/`.tsx` into an ES module in process
 # (the fastest Rust TypeScript to JavaScript path, no bundler, no Node).
 # MIT, all of them.
-rquickjs = { version = "0.14", features = ["full"], optional = true }
+rquickjs = { version = "0.15", features = ["full"], optional = true }
 oxc_allocator = { version = "0.153", optional = true }
 # The syntax tree `omnix mods validate` reads a module's hooks, calls and
 # state references off (already in the tree through the others).

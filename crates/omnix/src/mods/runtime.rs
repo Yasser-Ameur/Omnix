@@ -329,7 +329,7 @@ impl Env {
                 let declared = Module::declare(ctx.clone(), name.clone(), js)
                     .map_err(|e| describe(&ctx, e))?;
                 let (module, promise) = declared.eval().map_err(|e| describe(&ctx, e))?;
-                while ctx.execute_pending_job() {}
+                run_jobs(&ctx);
                 if let Some(Err(e)) = promise.result::<Value>() {
                     return Err(describe(&ctx, e));
                 }
@@ -357,7 +357,7 @@ impl Env {
                 let regs: Array = register
                     .call((exports, options))
                     .map_err(|e| describe(&ctx, e))?;
-                while ctx.execute_pending_job() {}
+                run_jobs(&ctx);
                 let mut out = Vec::new();
                 for reg in regs.iter::<Object>() {
                     let reg = reg.map_err(|e| e.to_string())?;
@@ -442,7 +442,7 @@ impl Env {
             let declared =
                 Module::declare(ctx.clone(), module_name, js).map_err(|e| describe(&ctx, e))?;
             let (_, promise) = declared.eval().map_err(|e| describe(&ctx, e))?;
-            while ctx.execute_pending_job() {}
+            run_jobs(&ctx);
             if let Some(Err(e)) = promise.result::<Value>() {
                 return Err(describe(&ctx, e));
             }
@@ -451,11 +451,17 @@ impl Env {
                 .map_err(|_| "the test file never imported omnix/test".to_string())?;
             let results: rquickjs::Promise = run.call(()).map_err(|e| describe(&ctx, e))?;
             loop {
-                match results.result::<String>() {
-                    Some(Ok(text)) => return Ok(text),
-                    Some(Err(e)) => return Err(describe(&ctx, e)),
-                    None if ctx.execute_pending_job() => {}
-                    None => return Err("a test awaits a promise nothing settles".into()),
+                match results.finish::<String>() {
+                    Ok(text) => return Ok(text),
+                    Err(rquickjs::Error::WouldBlock) => {
+                        return Err("a test awaits a promise nothing settles".into());
+                    }
+                    // A job on the way threw: drop its exception, as
+                    // `run_jobs` does, and go on to the harness's answer.
+                    Err(_) if results.state() == rquickjs::promise::PromiseState::Pending => {
+                        ctx.catch();
+                    }
+                    Err(e) => return Err(describe(&ctx, e)),
                 }
             }
         });
@@ -492,7 +498,7 @@ impl Env {
                 f(&ctx, &internal)
             };
             let out = run().map_err(|e| describe(&ctx, e));
-            while ctx.execute_pending_job() {}
+            run_jobs(&ctx);
             out
         });
         set_current(Caller::None);
@@ -509,6 +515,12 @@ impl Env {
     pub fn dollar(&self) -> Option<&Persistent<Object<'static>>> {
         self.dollar.as_ref()
     }
+}
+
+/// Runs every queued job. A drain stops at a job that throws, so it drains
+/// again: that exception is dropped and the jobs behind it still run.
+fn run_jobs(ctx: &Ctx) {
+    while ctx.drain_jobs().is_err() {}
 }
 
 /// What one entry into an environment came to.
