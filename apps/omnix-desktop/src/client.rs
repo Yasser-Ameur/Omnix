@@ -1190,12 +1190,13 @@ pub(crate) mod tests {
     }
 
     /// A real, killable child process using nothing this crate does not
-    /// already depend on: `cmd /c pause` on Windows, which waits for input
-    /// until it is killed, and `sleep 600` elsewhere, so `child.id()` names
-    /// a live pid the shutdown tests below can actually kill.
+    /// already depend on: `ping` on Windows (`pause` reads the end of the
+    /// null stdin and exits at once) and `sleep 600` elsewhere, so
+    /// `child.id()` names a live pid the shutdown tests below can actually
+    /// kill.
     pub(crate) fn spawn_long_lived_child() -> Spawned {
         let (program, args): (&str, &[&str]) = if cfg!(windows) {
-            ("cmd", &["/c", "pause"])
+            ("ping", &["-n", "600", "127.0.0.1"])
         } else {
             ("sleep", &["600"])
         };
